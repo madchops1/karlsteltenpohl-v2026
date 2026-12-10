@@ -60,6 +60,30 @@
     ]
   },
   {
+    "slug": "realtimefetch",
+    "title": "Realtime Fetch — Live Web Pages for AI Tools",
+    "year": "2026",
+    "description": "Realtime Fetch is a plugin that lets your AI tools read the live web. Paste a link into Claude, ChatGPT, Cursor, VS Code with Copilot, Codex, or Gemini CLI, and it fetches that page at that moment, renders the JavaScript in a real browser when it needs to, strips away the navigation and ads, and hands the main content back to the AI as clean markdown. No cached copy, no stale search index: the page as it is right now.\n\nFor pages behind a login, a companion browser extension reads them in your own signed-in browser. You approve each site, access is read-only, no password or cookie is ever read, and the page is turned into markdown on your own computer, so your AI can check your orders, dashboards, or account pages the same way you would.\n\nUnder the hood it is a hosted scraping API (POST /v1/scrape) with an MCP endpoint, Python and Node client packages, and a plugin directory for installing it into each AI tool. Pricing is simple: 100 free scrapes, then a penny per successful page. The code is open source under AGPL-3.0.\n\nThe idea is that the live web should arrive as data: flight prices, docs, listings, articles, whatever your question needs, read fresh and delivered in a form your AI can actually use.",
+    "images": [
+      {
+        "src": "/images/projects/realtimefetch/01.jpg",
+        "alt": "Realtime Fetch demo — Claude reading flight search pages live and picking the best match",
+        "width": 1600,
+        "height": 900
+      }
+    ],
+    "links": [
+      {
+        "label": "RealtimeFetch.com",
+        "url": "https://realtimefetch.com"
+      },
+      {
+        "label": "GitHub",
+        "url": "https://github.com/madchops1/realtime"
+      }
+    ]
+  },
+  {
     "slug": "straightpathforward",
     "title": "StraightPath Forward — Budgeting App",
     "year": "2026",

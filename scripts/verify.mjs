@@ -1,12 +1,13 @@
 // Build gate: fails the build (and therefore the deploy) unless every project
 // is present and complete in dist/ — the 26 migrated from the old site plus any
-// added since (StraightPath Forward).
+// added since (StraightPath Forward, Realtime Fetch).
 import { readFile, readdir, stat } from 'node:fs/promises'
 
 const SLUGS = [
   'cvj-1',
   'visualz',
   'the-desire-company',
+  'realtimefetch',
   'straightpathforward',
   '58peaks',
   'visualz-v1-v2',
