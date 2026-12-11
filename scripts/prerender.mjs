@@ -1,9 +1,11 @@
 // Post-build prerender: stamps a real static HTML page for each project at
 // dist/projects/<slug>.html (GitHub Pages serves .html extensionless, so the
 // live /projects/<slug> URLs survive the migration byte-for-byte), injects the
-// home listing + per-page meta/OG, and generates sitemap.xml + 404.html.
+// home listing + per-page meta/OG + schema.org JSON-LD, and generates
+// sitemap.xml + 404.html.
 // The content markup mirrors src/render.js — scripts/verify.mjs guards drift.
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 
 const ORIGIN = 'https://karlsteltenpohl.com'
 const SITE_TITLE = 'Karl Steltenpohl — Software Engineer'
@@ -80,6 +82,171 @@ function homeHtml() {
   )
 }
 
+// ---- structured data (schema.org JSON-LD) ----
+// Follows Google's structured-data guidelines: JSON-LD in <head>, absolute
+// URLs, and only facts a reader can also see on the page (masthead tagline,
+// footer links, project copy). Nodes are linked by @id; ids are not resolved
+// across pages, so every page carries its own Person + WebSite nodes.
+// Deliberately no Product/SoftwareApplication types: their rich results need
+// price/rating fields this site doesn't have.
+const PERSON_ID = `${ORIGIN}/#person`
+const WEBSITE_ID = `${ORIGIN}/#website`
+const PROFILE_IMAGE = {
+  '@type': 'ImageObject',
+  url: `${ORIGIN}/images/profile.jpg`,
+  width: 750,
+  height: 750,
+}
+
+const personNode = {
+  '@type': 'Person',
+  '@id': PERSON_ID,
+  name: 'Karl Steltenpohl',
+  url: `${ORIGIN}/`,
+  image: PROFILE_IMAGE,
+  jobTitle: 'Director of Engineering',
+  worksFor: { '@type': 'Organization', name: 'The Desire Company', url: 'https://thedesirecompany.com' },
+  description:
+    'Director of Engineering at The Desire Company. Founder of VISUALZ and creator of the CVJ-1. ' +
+    '20 years building software, teams, platforms, hardware, fintech, ecommerce, creative code, and production AI agents.',
+  sameAs: [
+    'https://www.linkedin.com/in/karl-steltenpohl-26ab338/',
+    'https://github.com/madchops1',
+    'https://x.com/madchops1',
+    'https://www.instagram.com/karl.steltenpohl',
+  ],
+}
+
+const websiteNode = {
+  '@type': 'WebSite',
+  '@id': WEBSITE_ID,
+  url: `${ORIGIN}/`,
+  name: 'Karl Steltenpohl',
+  description: 'Portfolio of Karl Steltenpohl, software engineer: two decades of projects.',
+  inLanguage: 'en',
+  publisher: { '@id': PERSON_ID },
+}
+
+// '<' is escaped so no string value can close the <script> element early
+const jsonLd = (graph) =>
+  `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  }).replaceAll('<', '\\u003c')}</script>`
+
+// date of the commit being built; the home page changes with nearly every one
+function lastModified() {
+  try {
+    return execFileSync('git', ['log', '-1', '--format=%cI'], {
+      cwd: new URL('..', import.meta.url),
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return ''
+  }
+}
+
+function homeJsonLd() {
+  const modified = lastModified()
+  return jsonLd([
+    websiteNode,
+    {
+      '@type': 'ProfilePage',
+      '@id': `${ORIGIN}/#profilepage`,
+      url: `${ORIGIN}/`,
+      name: SITE_TITLE,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+      mainEntity: { '@id': PERSON_ID },
+      primaryImageOfPage: PROFILE_IMAGE,
+      ...(modified && { dateModified: modified }),
+    },
+    {
+      ...personNode,
+      knowsAbout: [
+        'Software engineering',
+        'Engineering leadership',
+        'Full-stack development',
+        'DevSecOps',
+        'Fintech',
+        'Ecommerce',
+        'SaaS',
+        'Creative coding',
+        'VJ software and live-visual hardware',
+        'Production AI agents',
+      ],
+    },
+    {
+      '@type': 'Organization',
+      name: 'VISUALZ',
+      url: 'https://visualzstudio.com',
+      founder: { '@id': PERSON_ID },
+    },
+    {
+      '@type': 'ItemList',
+      '@id': `${ORIGIN}/#projects`,
+      name: 'Projects by Karl Steltenpohl',
+      numberOfItems: projects.length,
+      itemListElement: projects.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.title,
+        url: `${ORIGIN}/projects/${p.slug}`,
+      })),
+    },
+  ])
+}
+
+function projectJsonLd(p, metaDescription) {
+  const url = `${ORIGIN}/projects/${p.slug}`
+  const year = p.year?.match(/\d{4}/)?.[0]
+  const images = p.images.map((img, i) => ({
+    '@type': 'ImageObject',
+    '@id': `${url}#image-${i + 1}`,
+    url: `${ORIGIN}${img.src}`,
+    ...(img.width && img.height && { width: img.width, height: img.height }),
+    caption: img.alt,
+  }))
+  return jsonLd([
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: p.title,
+      description: metaDescription,
+      inLanguage: 'en',
+      isPartOf: { '@id': WEBSITE_ID },
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      primaryImageOfPage: { '@id': images[0]['@id'] },
+      mainEntity: { '@id': `${url}#work` },
+      ...(p.links.length && { significantLink: p.links.map((l) => l.url) }),
+    },
+    {
+      '@type': 'CreativeWork',
+      '@id': `${url}#work`,
+      name: p.title,
+      description: p.description.replace(/\s*\n+\s*/g, ' '),
+      url,
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+      image: images,
+      creator: { '@id': PERSON_ID },
+      ...(year && { dateCreated: year }),
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Projects', item: `${ORIGIN}/` },
+        { '@type': 'ListItem', position: 2, name: p.title, item: url },
+      ],
+    },
+    personNode,
+    websiteNode,
+  ])
+}
+
 function stampPage({ content, title, description, canonicalPath, ogImage, ogType, extraHead = '' }) {
   let html = shell
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -116,24 +283,12 @@ for (const p of projects) {
     canonicalPath: `/projects/${p.slug}`,
     ogImage: p.images[0].src,
     ogType: 'article',
+    extraHead: projectJsonLd(p, description),
   })
   await writeFile(new URL(`projects/${p.slug}.html`, dist), html)
 }
 
 // home
-const personJsonLd = `<script type="application/ld+json">${JSON.stringify({
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Karl Steltenpohl',
-  url: ORIGIN,
-  image: `${ORIGIN}/images/profile.jpg`,
-  jobTitle: 'Software Engineer',
-  sameAs: [
-    'https://www.instagram.com/karl.steltenpohl',
-    'https://www.linkedin.com/in/karl-steltenpohl-26ab338/',
-    'https://x.com/madchops1',
-  ],
-})}</script>`
 await writeFile(
   new URL('index.html', dist),
   stampPage({
@@ -144,7 +299,7 @@ await writeFile(
     canonicalPath: '/',
     ogImage: '/images/profile.jpg',
     ogType: 'website',
-    extraHead: personJsonLd,
+    extraHead: homeJsonLd(),
   })
 )
 

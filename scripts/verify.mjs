@@ -41,6 +41,24 @@ const check = (cond, msg) => {
   if (!cond) errors.push(msg)
 }
 
+// schema.org JSON-LD: exactly one block per page, valid JSON, returned as a
+// flat list of graph nodes ([] when missing/invalid — reported via check)
+function ldGraph(html, label) {
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  check(blocks.length === 1, `${label}: expected 1 JSON-LD block, found ${blocks.length}`)
+  if (blocks.length !== 1) return []
+  try {
+    const data = JSON.parse(blocks[0][1])
+    check(data['@context'] === 'https://schema.org', `${label}: JSON-LD @context is not schema.org`)
+    return Array.isArray(data['@graph']) ? data['@graph'] : []
+  } catch (e) {
+    check(false, `${label}: JSON-LD does not parse (${e.message})`)
+    return []
+  }
+}
+const ldNode = (graph, type) => graph.find((n) => n['@type'] === type)
+const ORIGIN = 'https://karlsteltenpohl.com'
+
 // exactly the 26 expected project pages
 const pageFiles = (await readdir(new URL('projects/', dist)).catch(() => []))
   .filter((f) => f.endsWith('.html'))
@@ -84,12 +102,48 @@ for (const slug of SLUGS) {
     const s = await stat(new URL(distPath, dist)).catch(() => null)
     check(s && s.size > 5 * 1024, `${slug}: image missing or tiny in dist: ${src}`)
   }
+
+  // structured data: the work, its breadcrumb, and the person it is credited to
+  const graph = ldGraph(html, slug)
+  const url = `${ORIGIN}/projects/${slug}`
+  const work = ldNode(graph, 'CreativeWork')
+  check(work?.url === url, `${slug}: JSON-LD CreativeWork missing or wrong url`)
+  check(work?.name && work?.description, `${slug}: JSON-LD CreativeWork missing name/description`)
+  check(
+    work?.image?.length >= 1 && work.image.every((i) => i.url?.startsWith(`${ORIGIN}/images/`)),
+    `${slug}: JSON-LD images missing or not absolute`
+  )
+  const person = ldNode(graph, 'Person')
+  check(
+    person?.name === 'Karl Steltenpohl' && work?.creator?.['@id'] === person['@id'],
+    `${slug}: JSON-LD creator does not resolve to the Person node`
+  )
+  const crumbs = ldNode(graph, 'BreadcrumbList')?.itemListElement ?? []
+  check(
+    crumbs.length === 2 && crumbs[1].item === url,
+    `${slug}: JSON-LD breadcrumb missing or not ending at the page`
+  )
+  check(ldNode(graph, 'WebPage')?.url === url, `${slug}: JSON-LD WebPage missing or wrong url`)
 }
 
 // home lists all 26
 const home = await readFile(new URL('index.html', dist), 'utf8').catch(() => '')
 for (const slug of SLUGS) {
   check(home.includes(`href="${BASE}/projects/${slug}"`), `home: missing link to ${slug}`)
+}
+
+// home structured data: site name, profile page about the person, project list
+const homeGraph = ldGraph(home, 'home')
+check(ldNode(homeGraph, 'WebSite')?.url === `${ORIGIN}/`, 'home: JSON-LD WebSite missing or wrong url')
+const homePerson = ldNode(homeGraph, 'Person')
+check(homePerson?.sameAs?.length >= 1, 'home: JSON-LD Person missing sameAs')
+check(
+  homePerson && ldNode(homeGraph, 'ProfilePage')?.mainEntity?.['@id'] === homePerson['@id'],
+  'home: JSON-LD ProfilePage mainEntity does not resolve to the Person node'
+)
+const listed = (ldNode(homeGraph, 'ItemList')?.itemListElement ?? []).map((i) => i.url)
+for (const slug of SLUGS) {
+  check(listed.includes(`${ORIGIN}/projects/${slug}`), `home: JSON-LD ItemList missing ${slug}`)
 }
 
 // sitemap, CNAME, 404
@@ -110,4 +164,4 @@ if (errors.length) {
   for (const e of errors) console.error('  ✗ ' + e)
   process.exit(1)
 }
-console.log(`verify ok: ${SLUGS.length} project pages, home listing, sitemap, CNAME, 404`)
+console.log(`verify ok: ${SLUGS.length} project pages, home listing, JSON-LD, sitemap, CNAME, 404`)
