@@ -14,19 +14,23 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
 const MONO = "'JetBrains Mono', ui-monospace, monospace"
 
 export function createFlyer({ ctx, view, onExit }) {
-  const FOCAL = 380
-  const CAMY = 66 // eye height above the ground plane (world units) — raised for a higher, looking-down view
-  const ZNEAR = 14 // near plane for the ground grid
-  const ZGONE = 48 // obstacles vanish here — before they get close enough that a
-                   // vertex crosses the near plane and the projection streaks/flips
+  // The camera sits CAMBACK behind world Z = 0 and looks through a long lens:
+  // pulled back and up with a bigger focal length, the ship stays the size it was
+  // while near obstacles stop ballooning (the near/far size ratio flattens out).
+  const FOCAL = 665
+  const CAMBACK = 90 // how far the eye sits behind world Z = 0
+  const CAMY = 100 // eye height above the ground plane (world units)
+  const ZNEAR = 14 - CAMBACK // near end of the ground grid (just ahead of the eye)
+  const ZGONE = 48 // obstacles vanish here, just behind the ship's closest position
   const ZFAR = 1300 // spawn depth (near the horizon)
+  const GRIDFAR = 3000 // the ground grid runs on past the spawn depth to the horizon
   const HOVER = 7 // the ship's fixed altitude — it skims just above the ground plane
   const ZFRONT = 52 // closest the ship can pull back toward the camera
   const ZBACK = 240 // farthest ahead the ship can push
-  const DEPTHSPD = 130 // how fast ↑/↓ move the ship through depth
+  const DEPTHSPD = 185 // how fast ↑/↓ move the ship through depth
   const GHOVER = 4 // obstacles hover this far off the ground
   const SHIP_HALFW = 9 // smaller ship
-  const ACCEL = 8.5 // lateral ease-in/out rate — the ship glides to a stop / start
+  const ACCEL = 15 // lateral ease-in/out rate — a short, snappy glide to a stop / start
 
   const keys = new Set()
   let W = 0, H = 0, cx = 0, horizon = 0, shipSpd = 120
@@ -36,16 +40,17 @@ export function createFlyer({ ctx, view, onExit }) {
   let lastT = 0, frameNow = 0, running = false
 
   // perspective: X lateral · Y height above ground · Z depth ahead of camera
+  const scaleAt = (Z) => FOCAL / (Z + CAMBACK)
   function project(X, Y, Z) {
-    const s = FOCAL / Z
+    const s = scaleAt(Z)
     return { x: cx + X * s, y: horizon + (CAMY - Y) * s, s }
   }
 
   function resize() {
     const v = view()
     W = v.w; H = v.h; cx = W / 2
-    horizon = H * 0.42
-    shipSpd = 175 // max horizontal speed (world units/s)
+    horizon = H * 0.38
+    shipSpd = 280 // max horizontal speed (world units/s)
   }
   function seedStar(s) {
     s.x = Math.random() * W
@@ -85,18 +90,21 @@ export function createFlyer({ ctx, view, onExit }) {
     speed = Math.min(820, speed + 7 * dt) // slowly gets faster and faster
     score += speed * dt * 0.1
 
-    let dx = 0
-    if (keys.has('l')) dx -= 1
-    if (keys.has('r')) dx += 1
+    // the most recently pressed key on each axis wins, so rolling from one
+    // direction straight onto the other reverses at once instead of stalling
+    let dx = 0, dz = 0
+    for (const k of keys) {
+      if (k === 'l') dx = -1
+      else if (k === 'r') dx = 1
+      else if (k === 'u') dz = 1
+      else dz = -1
+    }
     // ease lateral velocity toward its target so it glides to a stop / start
     ship.vx += (dx * shipSpd - ship.vx) * Math.min(1, dt * ACCEL)
     ship.x = clamp(ship.x + ship.vx * dt, -182, 182)
     // ↑ pushes ahead (deeper), ↓ pulls back all the way toward the camera
-    let dz = 0
-    if (keys.has('u')) dz += 1
-    if (keys.has('d')) dz -= 1
     ship.z = clamp(ship.z + dz * DEPTHSPD * dt, ZFRONT, ZBACK)
-    roll += (clamp(ship.vx / shipSpd, -1, 1) * 0.5 - roll) * Math.min(1, dt * 9) // bank into turns
+    roll += (clamp(ship.vx / shipSpd, -1, 1) * 0.5 - roll) * Math.min(1, dt * 13) // bank into turns
 
     spawnT -= dt
     if (spawnT <= 0) {
@@ -155,13 +163,15 @@ export function createFlyer({ ctx, view, onExit }) {
     ctx.restore()
   }
   function drawGround() {
-    const XMAX = 260, GX = 26, range = ZFAR - ZNEAR
+    const XMAX = 260, GX = 26, range = GRIDFAR - ZNEAR
+    const N = Math.round(range / 50) // one depth line every ~50 world units
     ctx.lineWidth = 1
     // depth lines sweeping toward the viewer
-    for (let i = 0; i < 26; i++) {
-      const z = ZNEAR + ((((i / 26) * range - gridPhase) % range) + range) % range
+    for (let i = 0; i < N; i++) {
+      const z = ZNEAR + ((((i / N) * range - gridPhase) % range) + range) % range
       const a = project(-XMAX, 0, z), b = project(XMAX, 0, z)
-      ctx.globalAlpha = clamp(1 - z / ZFAR, 0, 1) * 0.6
+      const t = clamp(1 - (z - ZNEAR) / range, 0, 1)
+      ctx.globalAlpha = t * t * 0.7
       ctx.strokeStyle = '#18c6e0'
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
     }
@@ -169,14 +179,14 @@ export function createFlyer({ ctx, view, onExit }) {
     ctx.globalAlpha = 0.32
     ctx.strokeStyle = '#c23a86'
     for (let k = -10; k <= 10; k++) {
-      const a = project(k * GX, 0, ZNEAR), b = project(k * GX, 0, ZFAR)
+      const a = project(k * GX, 0, ZNEAR), b = project(k * GX, 0, GRIDFAR)
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke()
     }
     ctx.globalAlpha = 1
   }
   function drawShadow(X, Z, rw, mul = 1) {
     const p = project(X, 0, Z)
-    const s = FOCAL / Z
+    const s = p.s
     ctx.globalAlpha = clamp(1 - Z / ZFAR, 0, 1) * 0.45 * mul
     ctx.fillStyle = '#000'
     ctx.beginPath()
@@ -192,7 +202,7 @@ export function createFlyer({ ctx, view, onExit }) {
     const top = base.map(([lx, lz]) => project(o.X + lx * cs - lz * sn, GHOVER + o.h, o.Z + lx * sn + lz * cs))
     return { bottom, top }
   }
-  // a projected vertex carries s = FOCAL / Z, so its world depth is FOCAL / s
+  // a projected vertex carries s = FOCAL / depth-from-eye, so that depth is FOCAL / s
   const faceDepth = (f) => {
     let z = 0
     for (const p of f) z += FOCAL / p.s
@@ -230,7 +240,7 @@ export function createFlyer({ ctx, view, onExit }) {
     ctx.lineJoin = 'round'
     ctx.strokeStyle = o.color
     ctx.shadowColor = o.color
-    ctx.lineWidth = clamp((FOCAL / o.Z) * 1.6, 1, 4)
+    ctx.lineWidth = clamp(scaleAt(o.Z) * 0.9, 1, 3)
     const fill = shade(o.color)
     for (const f of faces) {
       ctx.beginPath()
@@ -346,7 +356,7 @@ export function createFlyer({ ctx, view, onExit }) {
       return
     }
     const m = DIR[e.key] || DIR[e.key.toLowerCase()]
-    if (m) { e.preventDefault(); keys.add(m) }
+    if (m) { e.preventDefault(); keys.delete(m); keys.add(m) } // re-add so the newest press is last
   }
   function onKeyUp(e) {
     const m = DIR[e.key] || DIR[e.key.toLowerCase()]
