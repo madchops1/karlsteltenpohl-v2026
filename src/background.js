@@ -4,9 +4,9 @@
 // The moment you click, it hands control over: click a covered cell to reveal it
 // (first click is always safe), right-click or long-press to flag, and click a
 // satisfied number to chord its neighbors. Play happens in the margins around the
-// terminal window, which sits on top and covers the middle of the board. Phosphor
-// greens throughout to match the terminal, with the classic beveled buttons,
-// numbered cells, little red flags and spoked mines. Purely decorative otherwise:
+// terminal window, which sits on top and covers the middle of the board. Red
+// phosphor throughout, set against the green terminal, with the classic beveled
+// buttons, numbered cells, little yellow flags and spoked mines. Purely decorative otherwise:
 // renders a single frozen board under prefers-reduced-motion, hidden by `crt off`.
 
 import { createFlyer } from './flyer.js'
@@ -32,21 +32,23 @@ function mulberry32(a) {
   }
 }
 
-// phosphor palette, tuned to the terminal's greens
+// red phosphor palette — the board glows red so the green terminal on top reads
+// as a separate layer
 const C = {
-  frame: '#040604', // gaps between cells / board backing
-  cover: '#15321a', // raised button face
-  coverHi: '#2f6b39', // bevel highlight (top-left)
-  coverLo: '#081108', // bevel shadow (bottom-right)
-  hover: 'rgba(180, 255, 190, 0.13)', // hovered covered cell
-  face: '#0b160c', // revealed, sunken face
-  faceEdge: '#060d06', // inset line on a revealed face
-  boom: '#7a201a', // the cell whose mine was hit
-  flag: '#ff5f56', // little flag (echoes the titlebar close dot)
-  pole: '#c8ffc8',
-  mine: '#d8ffe0',
-  // number colors 1..8 — leaning classic, but glowing and green-forward
-  num: ['', '#4bd865', '#7ff0b0', '#ffd257', '#5ab0ff', '#ff8a6b', '#4fe0cf', '#d8ffe0', '#9fbf9f'],
+  frame: '#060404', // gaps between cells / board backing
+  cover: '#36100f', // raised button face
+  coverHi: '#7a2622', // bevel highlight (top-left)
+  coverLo: '#120505', // bevel shadow (bottom-right)
+  hover: 'rgba(255, 190, 180, 0.13)', // hovered covered cell
+  face: '#160909', // revealed, sunken face
+  faceEdge: '#0c0404', // inset line on a revealed face
+  boom: '#b3261e', // the cell whose mine was hit
+  boomGlow: '#ff5f56', // glow around the mine that went off
+  flag: '#ffd257', // little flag (yellow, so it stands out against the red covers)
+  pole: '#ffd8d2',
+  mine: '#ffe2dc',
+  // number colors 1..8 — warm and red-forward, but still distinct from each other
+  num: ['', '#ff5f56', '#ff9a5a', '#ffd257', '#ff6fb5', '#c88cff', '#ff8f7a', '#ffe2dc', '#bf9f9a'],
 }
 
 const MINE_DENSITY = 0.15
@@ -184,7 +186,7 @@ export async function initBackground() {
     ctx.fillStyle = C.mine
     ctx.strokeStyle = C.mine
     ctx.lineWidth = Math.max(1, s * 0.06)
-    ctx.shadowColor = boom ? C.flag : C.mine
+    ctx.shadowColor = boom ? C.boomGlow : C.mine
     ctx.shadowBlur = s * 0.14
     for (let a = 0; a < 8; a++) {
       const ang = (a * Math.PI) / 4
