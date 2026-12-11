@@ -106,7 +106,7 @@ const boot = () => {
     'requestIdleCallback' in window
       ? requestIdleCallback(start, { timeout: 2500 })
       : setTimeout(start, 1500)
-    initAds() // featured-work popups, staggered a few seconds in
+    initAds() // featured-work popups, held back for the first 30s
   }
 }
 typewrite(document.getElementById('masthead'), { onDone: boot })

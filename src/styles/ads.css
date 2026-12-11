@@ -1,7 +1,7 @@
 /* Retro popup ads — 90s "you are the 1,000,000th visitor" web-junk crossed with
    Tokyo neon. Deliberately clashes with the phosphor-green terminal: hot magenta/
    cyan/violet, gradient chrome, blinking badges, a scrolling marquee. They pop up
-   a few seconds after boot, scattered and slightly askew, and can be dragged or
+   starting 30s after boot, scattered and slightly askew, and can be dragged or
    closed. Decorative only — `crt off` (html.crt-off) removes them, and the loud
    animation is gated behind prefers-reduced-motion. Each ad's CTA routes into the
    matching project page via the normal router. */

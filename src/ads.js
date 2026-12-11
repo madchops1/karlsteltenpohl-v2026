@@ -1,7 +1,7 @@
 // Fake 90s popup ads for Karl's projects, styled as Tokyo-neon web junk. Any of the
 // 27 projects can appear, but the three featured (VISUALZ 3, the CVJ-1 deck, The
 // Desire Company) come up far more often. A fresh random one pops up
-// every 30s (first a few seconds after boot), scattered and askew at a random
+// every 30s (the first one 30s after boot), scattered and askew at a random
 // size, up to MAX_OPEN on screen at once (the oldest recycles past that). Each can
 // be dragged by its title bar or dismissed with the ×, and its CTA routes into the
 // matching project page via the router (an internal /projects/<slug> link the
@@ -88,7 +88,7 @@ const POOL = projects.map((p, i) => ({
   weight: curatedBySlug.has(p.slug) ? FEATURED_WEIGHT : 1,
 }))
 
-const FIRST_MS = 4500 // first popup lands a few seconds after boot
+const FIRST_MS = 30000 // quiet period — no popups for the first 30s after boot
 const PERIOD_MS = 30000 // then a fresh random ad every 30s
 const MAX_OPEN = 3 // keep the screen busy but bounded — oldest recycles past this
 const SIZES = ['ad--sm', 'ad--md', 'ad--lg'] // random size tier per spawn
@@ -107,8 +107,12 @@ export function initAds() {
   host.id = 'ads'
   host.setAttribute('aria-hidden', 'true')
   document.body.appendChild(host)
-  setTimeout(tick, FIRST_MS)
-  setInterval(tick, PERIOD_MS)
+  // the 30s beat starts at the first popup, not at init — otherwise both timers
+  // would land together and open two ads at once
+  setTimeout(() => {
+    tick()
+    setInterval(tick, PERIOD_MS)
+  }, FIRST_MS)
 }
 
 // Don't pop ads while the Konami dodge-flyer owns the screen, or when effects are
