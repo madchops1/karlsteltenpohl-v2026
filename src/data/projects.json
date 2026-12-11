@@ -237,6 +237,7 @@
     "slug": "oranj-financial-advisor-tools",
     "title": "Sr. Frontend Engineer - Oranj Financial Advisor Tools 2016-2018",
     "year": "2016–2018",
+    "employer": { "name": "Oranj" },
     "description": "AngularJS and Angular. Worked on the main SAAS product engineering team from 2016 - 2018.",
     "images": [
       {
@@ -267,6 +268,7 @@
     "slug": "bonnaroo-website-2016",
     "title": "Assoc. Director of Technology - Superfly - Bonnaroo Website 2016",
     "year": "2016",
+    "employer": { "name": "Superfly" },
     "description": "Directed and developed the 2016 Bonnaroo.com website and devops for high traffic and rapid scaling.",
     "images": [
       {
@@ -282,6 +284,7 @@
     "slug": "outsidelands-website-2016",
     "title": "Assoc. Director of Technology - Superfly - Outside Lands Website 2016",
     "year": "2016",
+    "employer": { "name": "Superfly" },
     "description": "Directed and developed the OutsideLands.com website and devops for high traffic and rapid scaling.",
     "images": [
       {
@@ -297,6 +300,7 @@
     "slug": "label-insight",
     "title": "Sr. Frontend Engineer - Label Insight 2015",
     "year": "2015",
+    "employer": { "name": "Label Insight" },
     "description": "As the sole sr. frontend engineer at Label Insight, a Big Data startup, I was responsible for the development of our main product, using Angular js. Other technologies used Node + npm, Grunt, Gulp, Bower, LESS, jQuery, and more.",
     "images": [
       {
@@ -312,6 +316,7 @@
     "slug": "barchart",
     "title": "Full Stack Engineer - Barchart.com - Commodity Grain Elevator Tools 2014 -2015",
     "year": "2014–2015",
+    "employer": { "name": "Barchart" },
     "description": "Stack: LAMP, Laravel",
     "images": [
       {
@@ -362,6 +367,7 @@
     "slug": "music-dealers",
     "title": "Full Stack Engineer - MusicDealers.com - Connecting Bands & Brands 2011 - 2014",
     "year": "2011–2014",
+    "employer": { "name": "Music Dealers" },
     "description": "Stack: LAMP & Drupal Framework",
     "images": [
       {
@@ -377,6 +383,7 @@
     "slug": "lightology",
     "title": "Full Stack Engineer - Lightology 2011",
     "year": "2011",
+    "employer": { "name": "Lightology", "url": "https://www.lightology.com/" },
     "description": "Design and developed a data management tool which improved the speed and efficiency of the DB admins. Participated in the planning and rebuild of the updated Lightology.com eCommerce site. Developed user friendly web apps that streamline lighting design and configuration of modern lighting product systems.\n\nStack: LAMP Website: Lightology.com",
     "images": [
       {
@@ -397,6 +404,7 @@
     "slug": "etecc",
     "title": "Full Stack Engineer - eTecc 2009 -2010",
     "year": "2009–2010",
+    "employer": { "name": "eTecc", "url": "https://www.etecc.com/" },
     "description": "As the Sr. full stack engineer primary responsibilities included database design and php development for a wide range of online applications and websites, such as Chicago’s own HallsRental.com. I also participated in development eTeccʼs proprietary CMS, juicyCMS.\n\nStack: LAMP Link: Website",
     "images": [
       {
@@ -466,6 +474,7 @@
     "slug": "warwick-publishing",
     "title": "Full Stack Engineer - Warwick Publishing/Studio Style 2007 - 2009",
     "year": "2007–2009",
+    "employer": { "name": "Warwick Publishing", "url": "https://www.warwickpublishing.com/" },
     "description": "For Warwick Publishing and Studio Style I planned, developed, and maintained an eCommerce platform, which I used to rapidly rebuild all of the companyʼs eCommerce websites. Warwick-Publishing.com, StudioStyle.com, and more... This platform is still in use today.\n\nStack: ASP.net Link: WarwickPublishing.com Link: StudioStyle.com",
     "images": [
       {
@@ -490,6 +499,7 @@
     "slug": "etw",
     "title": "Full Stack Engineer - Experience The Web 2006 - 2007",
     "year": "2006–2007",
+    "employer": { "name": "Experience The Web" },
     "description": "My first full-time role as a professional engineer. Rapidly developed custom web applications and dynamic websites for our clients. Stack: LAMP",
     "images": [
       {

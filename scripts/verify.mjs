@@ -138,6 +138,10 @@ check(ldNode(homeGraph, 'WebSite')?.url === `${ORIGIN}/`, 'home: JSON-LD WebSite
 const homePerson = ldNode(homeGraph, 'Person')
 check(homePerson?.sameAs?.length >= 1, 'home: JSON-LD Person missing sameAs')
 check(
+  homePerson?.alumniOf?.length >= 1 && homePerson.alumniOf.every((o) => o.name),
+  'home: JSON-LD Person missing past employers (alumniOf)'
+)
+check(
   homePerson && ldNode(homeGraph, 'ProfilePage')?.mainEntity?.['@id'] === homePerson['@id'],
   'home: JSON-LD ProfilePage mainEntity does not resolve to the Person node'
 )

@@ -147,6 +147,23 @@ function lastModified() {
   }
 }
 
+// Past employers come from the `employer` field on role entries in
+// projects.json (newest first, one node per company). They go on the home
+// page's Person only: that is where the role titles naming them are listed.
+function pastEmployers() {
+  const byName = new Map()
+  for (const { employer } of projects) {
+    if (employer && !byName.has(employer.name)) {
+      byName.set(employer.name, {
+        '@type': 'Organization',
+        name: employer.name,
+        ...(employer.url && { url: employer.url }),
+      })
+    }
+  }
+  return [...byName.values()]
+}
+
 function homeJsonLd() {
   const modified = lastModified()
   return jsonLd([
@@ -164,6 +181,7 @@ function homeJsonLd() {
     },
     {
       ...personNode,
+      alumniOf: pastEmployers(),
       knowsAbout: [
         'Software engineering',
         'Engineering leadership',
