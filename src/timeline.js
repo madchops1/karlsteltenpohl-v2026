@@ -828,7 +828,41 @@ async function createTimeline(source, places) {
 
   // --- responsive rig: wide screens see ~5 years at once, narrow ones ~2 ---
   const rig = {}
+  // As a window it stays clear of the terminal's footer (the socials): beside
+  // the terminal when the screen has room for it, otherwise just above the
+  // footer. With the terminal minimized, the CSS corner.
+  function placeWindow() {
+    const st = root.style
+    st.right = st.bottom = st.width = ''
+    if (api.full) return
+    const r = document.getElementById('term-window')?.getBoundingClientRect()
+    if (!r || !r.width) return
+    const gap = 16
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const side = vw - r.right - gap * 2
+    if (side >= 300) {
+      st.width = `${Math.min(560, side)}px`
+      st.right = `${gap}px`
+      st.bottom = `${Math.max(gap, vh - r.bottom)}px`
+    } else {
+      const foot = document.getElementById('foot')?.getBoundingClientRect().height || 0
+      st.right = `${Math.max(12, vw - r.right + 12)}px`
+      st.bottom = `${Math.max(12, vh - r.bottom + foot + 12)}px`
+    }
+  }
+  // the terminal minimizing or coming back moves it without a resize event
+  let placed = ''
+  new MutationObserver(() => {
+    if (!api.open || api.full) return
+    placeWindow()
+    const now = `${root.style.right}|${root.style.bottom}|${root.style.width}`
+    if (now !== placed) resize()
+  })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
   function resize() {
+    placeWindow()
+    placed = `${root.style.right}|${root.style.bottom}|${root.style.width}`
     const w = root.clientWidth || window.innerWidth
     const h = root.clientHeight || window.innerHeight
     const aspect = w / h
