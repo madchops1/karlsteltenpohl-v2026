@@ -1,6 +1,6 @@
 import { Terminal } from './terminal.js'
-import { registerCommands, applyCrtPreference, closeTimeline } from './commands.js'
-import { initRouter, commandForPath } from './router.js'
+import { registerCommands, applyCrtPreference, shrinkTimeline } from './commands.js'
+import { initRouter, commandForPath, withBase } from './router.js'
 import { initBackground, startFlyer } from './background.js'
 import { initAds } from './ads.js'
 import { typewrite, finishActive } from './typewriter.js'
@@ -20,11 +20,11 @@ initRouter(term)
 // Returned command output types itself out; frames glitch in when reached.
 // Running a new command finishes whatever is still typing.
 term.decorate = (node) => typewrite(node, { follow: true, scroller: term.scroller })
-// …and closes the 3D timeline, so a link clicked inside it (or the back
-// button) lands on a visible terminal.
+// …and shrinks a full-screen 3D timeline back to its window, so a link clicked
+// inside it (or the back button) lands on a visible terminal.
 term.beforeExec = () => {
   finishActive()
-  closeTimeline()
+  shrinkTimeline()
 }
 
 // Anything with data-cmd (palette chips, the masthead QR badge) runs a command.
@@ -95,6 +95,8 @@ window.addEventListener('keydown', (e) => {
 // Cold project pages get the same boot. typewrite() is instant when effects
 // are off, so boot() still runs immediately in that case.
 const initial = commandForPath(location.pathname) || 'home'
+// /timeline is the home page now: show its URL as /
+if (/\/timeline\/?$/.test(location.pathname)) history.replaceState({}, '', withBase('/'))
 term.clear()
 const boot = () => {
   // Type the boot output WITHOUT follow-scrolling, so a long home listing (or a

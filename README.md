@@ -31,10 +31,17 @@ Images live in `public/images/projects/<slug>/`.
 
 ## Timeline
 
-`/timeline` (the `timeline` command) is the whole story oldest-first: a 3D
+The home page `/` is the whole story under the banner and intro: a 3D
 infographic that builds left to right as you move through the years
 (`src/timeline.js`, its own lazy chunk) over a plain text list that
-is also the prerendered page. Entries come from two places, merged by
+is also the prerendered page, newest first, with everything before
+`STORY_START` (Columbia College, 2003, in `src/timeline-data.js`) folded
+into one line; the 3D view fast-forwards to that entry and plays on from it
+(the `timeline` command prints the list again; the old
+`/timeline` URL loads home). The 3D view opens as a second window in the
+corner once the page is idle and plays through on its own; a click (or Enter) expands it to the
+full screen, and Esc or `[▭ window]` shrinks it back. The red dot closes it,
+and "▶ watch it build in 3D" opens it full screen. Entries come from two places, merged by
 `src/timeline-data.js`:
 
 - every entry in `projects.json` — its `year` places it; an `employer` field (or

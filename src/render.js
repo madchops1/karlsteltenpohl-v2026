@@ -2,6 +2,7 @@
 // template in scripts/prerender.mjs mirrors this markup — keep them in sync
 // (scripts/verify.mjs asserts the shared class names/structure in the build).
 import { withBase } from './router.js'
+import { splitTimeline } from './timeline-data.js'
 
 export function el(tag, attrs = {}, children = []) {
   const node = document.createElement(tag)
@@ -114,7 +115,9 @@ export function renderProject(p) {
   return article
 }
 
-export function renderHome(projects) {
+// home: the intro, then the whole story as the timeline list (every project is
+// on it); `onLaunch` is the 3D view's button, as in renderTimeline
+export function renderHome(entries, onLaunch) {
   const frag = document.createDocumentFragment()
   frag.append(
     block([
@@ -128,28 +131,35 @@ export function renderHome(projects) {
     ])
   )
   const hint = renderHint(
-    `type <code>help</code> for commands, <code>open &lt;slug&gt;</code> to view a project — or just click around.`
+    `type <code>help</code> for commands, <code>ls</code> for a plain list of projects, <code>open &lt;slug&gt;</code> to view one — or just click around.`
   )
   frag.append(hint)
-  frag.append(renderLs(projects))
+  frag.append(renderTimeline(entries, onLaunch, { back: false }))
   return frag
+}
+
+// the folded line: "earlier · 1985–2003 · 38 entries" (newest first in, oldest last)
+export function earlierSummary(earlier) {
+  const from = Math.floor(earlier[earlier.length - 1].start)
+  const to = Math.floor(earlier[0].start)
+  return `earlier · ${from}–${to} · ${earlier.length} entries`
 }
 
 // Text form of the timeline: what the terminal prints, what crawlers and
 // no-WebGL visitors get. `onLaunch` opens the 3D view (omitted → no button).
-export function renderTimeline(entries, onLaunch) {
+export function renderTimeline(entries, onLaunch, { back = true } = {}) {
   const article = el('article', { class: 'project timeline' })
   article.append(el('h2', { text: 'Timeline' }))
   const first = entries[0].label.match(/\d{4}/)?.[0] ?? ''
-  article.append(el('div', { class: 'meta', text: `${first} → present · ${entries.length} entries · ~/timeline` }))
+  article.append(el('div', { class: 'meta', text: `${first} → present · ${entries.length} entries · newest first · ~/timeline` }))
   if (onLaunch) {
     const btn = el('button', { class: 'tml-launch', type: 'button', text: '▶ watch it build in 3D' })
     btn.addEventListener('click', onLaunch)
     article.append(btn)
   }
-  const ol = el('ol', { class: 'tml-list' })
-  for (const e of entries) {
-    // a moment within a role is listed under it, marked as part of it
+  // newest first; the years before the story starts fold into one line
+  const item = (e) => {
+    // a moment within a role is marked as part of it
     const li = el('li', { class: `tml-item tml-${e.kind}${e.within ? ' tml-within' : ''}` })
     li.append(
       el('span', { class: 'tml-when', text: e.label }),
@@ -160,10 +170,20 @@ export function renderTimeline(entries, onLaunch) {
     )
     if (!e.slug && e.description) li.append(el('span', { class: 'tml-note', text: e.description }))
     if (e.skills.length) li.append(el('span', { class: 'tml-skills', text: e.skills.join(' · ') }))
-    ol.append(li)
+    return li
   }
+  const { recent, earlier } = splitTimeline(entries)
+  const ol = el('ol', { class: 'tml-list' }, recent.map(item))
   article.append(ol)
-  article.append(el('a', { class: 'nav-back', href: withBase('/'), text: '[← back to all projects]' }))
+  if (earlier.length) {
+    const details = el('details', { class: 'tml-earlier' })
+    details.append(
+      el('summary', { text: earlierSummary(earlier) }),
+      el('ol', { class: 'tml-list' }, earlier.map(item))
+    )
+    article.append(details)
+  }
+  if (back) article.append(el('a', { class: 'nav-back', href: withBase('/'), text: '[← back home]' }))
   return article
 }
 

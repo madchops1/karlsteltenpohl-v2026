@@ -19,7 +19,7 @@ export function commandForPath(pathname) {
   }
   path = path.replace(/\/+$/, '') || '/'
   if (path === '/') return 'home'
-  if (path === '/timeline') return 'timeline'
+  if (path === '/timeline') return 'home' // the timeline is the home page now; old links land there
   const m = path.match(/^\/projects\/([a-z0-9-]+)$/i)
   if (m) return `open ${m[1]}`
   return null

@@ -16,6 +16,58 @@
   -webkit-user-select: none;
 }
 #timeline[hidden], #timeline [hidden] { display: none; }
+
+/* as a second window: a small preview beside the terminal that plays through
+   on its own; a click expands it to the full screen above */
+.tml-titlebar { display: none; }
+#timeline.tml-win {
+  inset: auto 24px 24px auto;
+  z-index: 110; /* over the terminal, under the restore chip and the popups */
+  width: clamp(240px, 34vw, 560px);
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(51, 255, 51, 0.28);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 0 46px rgba(51, 255, 51, 0.12),
+    0 28px 90px rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+  touch-action: auto;
+}
+#timeline.tml-win:hover, #timeline.tml-win:focus-visible { border-color: var(--accent); }
+#timeline.tml-win .tml-titlebar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 1.5ch;
+  padding: 7px 11px;
+  font-size: 0.75rem;
+  background: rgba(16, 23, 16, 0.92);
+  border-bottom: 1px solid rgba(90, 138, 90, 0.35);
+}
+#timeline .tml-titlebar .tl-dots i,
+#timeline .tml-titlebar .tl-dots button { width: 11px; height: 11px; padding: 0; border-radius: 50%; }
+#timeline .tml-titlebar .tl-close { background: #ff5f56; }
+#timeline .tml-titlebar .tl-min { background: #ffbd2e; }
+#timeline .tml-titlebar .tl-max { background: #27c93f; }
+#timeline .tml-titlebar .tl-close:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset, 0 0 7px #ff5f56; }
+#timeline .tml-titlebar .tl-max:hover { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35) inset, 0 0 7px #27c93f; }
+#timeline.tml-win .tl-title { margin-right: 44px; }
+#timeline.tml-win .tml-canvas { cursor: pointer; }
+/* none of the controls: it is a preview until it is expanded */
+#timeline.tml-win .tml-top,
+#timeline.tml-win .tml-readout,
+#timeline.tml-win .tml-place,
+#timeline.tml-win .tml-tip,
+#timeline.tml-win .tml-help,
+#timeline.tml-win .tml-panel,
+#timeline.tml-win .tml-bottom { display: none; }
+@media (max-width: 640px) {
+  #timeline.tml-win { inset: auto 12px 12px auto; width: min(62vw, 300px); }
+  #timeline.tml-win .tml-hint { display: none; }
+}
 /* nothing underneath needs to paint or pop up while the timeline is open */
 html.timeline-on #ads,
 html.timeline-on #term-restore { display: none; }

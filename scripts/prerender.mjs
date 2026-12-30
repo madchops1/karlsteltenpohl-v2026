@@ -22,7 +22,7 @@ const projects = JSON.parse(
 const moments = JSON.parse(
   await readFile(new URL('../src/data/timeline.json', import.meta.url), 'utf8')
 )
-const { buildTimeline } = await import('../src/timeline-data.js')
+const { buildTimeline, splitTimeline } = await import('../src/timeline-data.js')
 const timeline = buildTimeline(projects, moments)
 
 const esc = (s) =>
@@ -96,33 +96,38 @@ function homeHtml() {
     `${echoHtml('home')}<div class="block"><p>Welcome to my site — two decades of software engineering: full-stack, ` +
     `devsecops, frameworks, fintech, ecommerce, consulting, SAAS, VJ tools and live-visual hardware, web platforms, ` +
     `creative code, building teams, scaling AI agents to production, and engineering leadership.</p></div>` +
-    `<div class="hint">type <code>help</code> for commands, <code>open &lt;slug&gt;</code> to view a project — or just click around.</div>\n` +
-    lsHtml()
+    `<div class="hint">type <code>help</code> for commands, <code>ls</code> for a plain list of projects, <code>open &lt;slug&gt;</code> to view one — or just click around.</div>\n` +
+    timelineHtml()
   )
 }
 
-// mirrors renderTimeline() in src/render.js, minus the 3D launch button (the
-// client adds it on hydration, when it knows WebGL is there)
+// mirrors renderTimeline() in src/render.js as the home page shows it (no
+// back link), minus the 3D launch button (the client adds it on hydration,
+// when it knows WebGL is there)
 function timelineHtml() {
   const first = timeline[0].label.match(/\d{4}/)?.[0] ?? ''
-  const items = timeline
-    .map((e) => {
-      const what = e.slug
-        ? `<a class="tml-what" href="${BASE}/projects/${e.slug}">${esc(e.title)}</a>`
-        : `<span class="tml-what">${esc(e.title)}</span>`
-      const note = !e.slug && e.description ? `<span class="tml-note">${esc(e.description)}</span>` : ''
-      const skills = e.skills.length ? `<span class="tml-skills">${esc(e.skills.join(' · '))}</span>` : ''
-      return (
-        `<li class="tml-item tml-${e.kind}${e.within ? ' tml-within' : ''}"><span class="tml-when">${esc(e.label)}</span>` +
-        `<span class="tml-kind">[${e.kind}]</span>${what}${note}${skills}</li>`
-      )
-    })
-    .join('\n')
+  const item = (e) => {
+    const what = e.slug
+      ? `<a class="tml-what" href="${BASE}/projects/${e.slug}">${esc(e.title)}</a>`
+      : `<span class="tml-what">${esc(e.title)}</span>`
+    const note = !e.slug && e.description ? `<span class="tml-note">${esc(e.description)}</span>` : ''
+    const skills = e.skills.length ? `<span class="tml-skills">${esc(e.skills.join(' · '))}</span>` : ''
+    return (
+      `<li class="tml-item tml-${e.kind}${e.within ? ' tml-within' : ''}"><span class="tml-when">${esc(e.label)}</span>` +
+      `<span class="tml-kind">[${e.kind}]</span>${what}${note}${skills}</li>`
+    )
+  }
+  // newest first, the years before the story starts folded (as in render.js)
+  const { recent, earlier } = splitTimeline(timeline)
+  const folded = earlier.length
+    ? `<details class="tml-earlier"><summary>${esc(
+        `earlier · ${Math.floor(earlier[earlier.length - 1].start)}–${Math.floor(earlier[0].start)} · ${earlier.length} entries`
+      )}</summary><ol class="tml-list">\n${earlier.map(item).join('\n')}</ol></details>`
+    : ''
   return (
-    `${echoHtml('timeline')}<article class="project timeline"><h2>Timeline</h2>` +
-    `<div class="meta">${esc(`${first} → present · ${timeline.length} entries · ~/timeline`)}</div>` +
-    `<ol class="tml-list">\n${items}</ol>` +
-    `<a class="nav-back" href="${BASE}/">[← back to all projects]</a></article>`
+    `<article class="project timeline"><h2>Timeline</h2>` +
+    `<div class="meta">${esc(`${first} → present · ${timeline.length} entries · newest first · ~/timeline`)}</div>` +
+    `<ol class="tml-list">\n${recent.map(item).join('\n')}</ol>${folded}</article>`
   )
 }
 
@@ -350,14 +355,15 @@ for (const p of projects) {
   await writeFile(new URL(`projects/${p.slug}.html`, dist), html)
 }
 
-// home
+// home: the intro and the whole timeline
+const HOME_DESCRIPTION =
+  "Karl Steltenpohl — software engineer. Two decades of roles, projects and moments on one timeline that builds itself in 3D. Type 'help' to look around."
 await writeFile(
   new URL('index.html', dist),
   stampPage({
     content: homeHtml(),
     title: SITE_TITLE,
-    description:
-      "Karl Steltenpohl — software engineer. Two decades of projects: VJ tools, web platforms, creative code. Type 'help' to look around.",
+    description: HOME_DESCRIPTION,
     canonicalPath: '/',
     ogImage: '/images/profile.jpg',
     ogType: 'website',
@@ -365,32 +371,18 @@ await writeFile(
   })
 )
 
-// timeline — the text form of the story; the 3D view launches over it
-const TIMELINE_DESCRIPTION =
-  'The whole story in order, from 2003 to now: every role, project and moment, as a 3D infographic that builds itself or a plain list.'
+// /timeline was its own page; it is the home page now. Old links still load,
+// with the same content and home as the canonical URL (and no sitemap entry).
 await writeFile(
   new URL('timeline.html', dist),
   stampPage({
-    content: timelineHtml(),
-    title: 'Timeline — Karl Steltenpohl',
-    description: TIMELINE_DESCRIPTION,
-    canonicalPath: '/timeline',
+    content: homeHtml(),
+    title: SITE_TITLE,
+    description: HOME_DESCRIPTION,
+    canonicalPath: '/',
     ogImage: '/images/profile.jpg',
     ogType: 'website',
-    extraHead: jsonLd([
-      {
-        '@type': 'WebPage',
-        '@id': `${ORIGIN}/timeline#webpage`,
-        url: `${ORIGIN}/timeline`,
-        name: 'Timeline — Karl Steltenpohl',
-        description: TIMELINE_DESCRIPTION,
-        inLanguage: 'en',
-        isPartOf: { '@id': WEBSITE_ID },
-        about: { '@id': PERSON_ID },
-      },
-      personNode,
-      websiteNode,
-    ]),
+    extraHead: homeJsonLd(),
   })
 )
 
@@ -411,11 +403,11 @@ await writeFile(
 )
 
 // sitemap
-const urls = ['/', '/timeline', ...projects.map((p) => `/projects/${p.slug}`)]
+const urls = ['/', ...projects.map((p) => `/projects/${p.slug}`)]
 const sitemap =
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
   urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join('\n') +
   `\n</urlset>\n`
 await writeFile(new URL('sitemap.xml', dist), sitemap)
 
-console.log(`prerendered ${projects.length} project pages + home + timeline + 404 + sitemap (${urls.length} urls)`)
+console.log(`prerendered ${projects.length} project pages + home (+ /timeline alias) + 404 + sitemap (${urls.length} urls)`)

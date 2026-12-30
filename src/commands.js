@@ -36,11 +36,15 @@ let timelineView = null
 export async function launchTimeline(opts) {
   if (!hasWebGL()) return false
   timelineView ??= await import('./timeline.js')
-  document.activeElement?.blur?.()
+  if (opts?.full) document.activeElement?.blur?.()
   return timelineView.openTimeline(timelineEntries, { ...opts, places: timelinePlaces })
 }
 export function closeTimeline() {
   if (timelineView) timelineView.closeTimeline()
+}
+// full screen → back to its window beside the terminal
+export function shrinkTimeline() {
+  if (timelineView) timelineView.shrinkTimeline()
 }
 let webgl = null
 function hasWebGL() {
@@ -56,6 +60,15 @@ function hasWebGL() {
 }
 
 export function registerCommands(term) {
+  // the 3D view as a window beside the terminal, or (full) over it; says so in
+  // the terminal when WebGL is missing and it was asked for outright
+  async function openTimeline3D(full) {
+    if (await launchTimeline({ full })) return
+    if (full) {
+      term.print(renderHint('timeline: 3D needs WebGL, which this browser is not offering — the list above is the whole story.'))
+      term.scrollToPrompt()
+    }
+  }
   const defs = [
     {
       name: 'help',
@@ -102,24 +115,15 @@ export function registerCommands(term) {
     {
       name: 'timeline',
       aliases: ['story', 'tl'],
-      usage: 'timeline',
+      usage: 'timeline [list]',
       desc: 'the whole story, building itself in 3D',
-      run: (args, ctx) => {
-        if (ctx.push) push('/timeline', 'Timeline')
-        else document.title = 'Timeline — Karl Steltenpohl'
+      run: (args) => {
         const listOnly = (args[0] || '').toLowerCase() === 'list'
-        const launch = async () => {
-          if (!(await launchTimeline())) {
-            term.print(renderHint('timeline: 3D needs WebGL, which this browser is not offering — the list above is the whole story.'))
-            term.scrollToPrompt()
-          }
-        }
-        const node = renderTimeline(timelineEntries, hasWebGL() ? launch : null)
+        const node = renderTimeline(timelineEntries, hasWebGL() ? () => openTimeline3D(true) : null)
         typewrite(node)
         term.print(node)
         term.scrollToNode(node)
-        // straight into the 3D view, unless effects are off or only the list was asked for
-        if (!listOnly && effectsEnabled()) launch()
+        if (!listOnly && effectsEnabled()) openTimeline3D(false)
         return null
       },
       noAutoScroll: true,
@@ -150,7 +154,13 @@ export function registerCommands(term) {
       run: (args, ctx) => {
         if (ctx.push) push('/', null)
         document.title = SITE_TITLE
-        return renderHome(projects)
+        // the 3D timeline opens as a window in the corner once the page is
+        // idle (three.js is its own chunk, so it never holds up the boot)
+        if (effectsEnabled()) {
+          const open = () => openTimeline3D(false)
+          'requestIdleCallback' in window ? requestIdleCallback(open, { timeout: 2500 }) : setTimeout(open, 1500)
+        }
+        return renderHome(timelineEntries, hasWebGL() ? () => openTimeline3D(true) : null)
       },
     },
     {

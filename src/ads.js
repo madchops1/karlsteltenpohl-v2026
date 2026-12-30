@@ -191,7 +191,6 @@ function spawn(ad, zone, size) {
       </div>
       <div class="ad-foot" aria-hidden="true">
         <span>${ad.stat}</span>
-        <span class="ad-visitor">visitor #1,000,000</span>
       </div>
     </div>`
 

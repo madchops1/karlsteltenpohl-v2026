@@ -23,6 +23,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { mesh as topoMesh } from 'topojson-client'
 import landTopo from 'world-atlas/land-110m.json'
 import { withBase } from './router.js'
+import { STORY_START } from './timeline-data.js'
 import { drawSkillIcon, skillColor } from './skill-icons.js'
 import './styles/timeline.css'
 
@@ -68,6 +69,10 @@ export function isTimelineOpen() {
 }
 export function closeTimeline() {
   if (instance) instance.close()
+}
+// from the full screen back to a window (it stays open beside the terminal)
+export function shrinkTimeline() {
+  if (instance && instance.full) instance.setFull(false)
 }
 // Resolves true once the 3D view is up, false if WebGL is unavailable.
 export async function openTimeline(entries, opts = {}) {
@@ -253,10 +258,19 @@ async function createTimeline(source, places) {
   root.setAttribute('aria-label', '3D timeline')
   root.tabIndex = -1
   root.innerHTML = `
+    <div class="tml-titlebar">
+      <span class="tl-dots">
+        <button type="button" class="tl-close" aria-label="close timeline" title="close"></button>
+        <i class="tl-min" aria-hidden="true"></i>
+        <button type="button" class="tl-max" aria-label="expand timeline" title="expand"></button>
+      </span>
+      <span class="tl-title">~/timeline<span class="tml-hint"> — click to expand</span></span>
+    </div>
     <div class="tml-top">
       <div class="tml-brand"><span class="tml-brand-name">karl steltenpohl</span><span class="tml-dim"> // timeline</span></div>
       <div class="tml-actions">
         <button type="button" class="tml-play">[▶ play]</button>
+        <button type="button" class="tml-shrink" aria-label="back to a window">[▭ window]</button>
         <button type="button" class="tml-close" aria-label="close timeline">[× close]</button>
       </div>
     </div>
@@ -268,7 +282,7 @@ async function createTimeline(source, places) {
     </div>
     <div class="tml-place" aria-hidden="true" hidden></div>
     <div class="tml-tip" aria-hidden="true" hidden></div>
-    <div class="tml-help" aria-hidden="true">scroll · drag · ← → &nbsp;to move through time &nbsp;·&nbsp; esc to exit</div>
+    <div class="tml-help" aria-hidden="true">scroll · drag · ← → &nbsp;to move through time &nbsp;·&nbsp; esc for a window</div>
     <aside class="tml-panel" aria-live="polite" hidden></aside>
     <div class="tml-bottom">
       <div class="tml-filters" role="group" aria-label="show"></div>
@@ -888,7 +902,7 @@ async function createTimeline(source, places) {
   let raf = 0
   let lastT = 0
   let shown = ''
-  const api = { open: false }
+  const api = { open: false, full: false }
 
   const nearest = (d) => {
     let best = null
@@ -909,6 +923,8 @@ async function createTimeline(source, places) {
     else goTo(dir > 0 ? MAX : MIN, opts)
     return !!next
   }
+  // where the story is told from (the list opens there too)
+  const storyD = () => entries.find((e) => e.id === STORY_START)?.d ?? stops[0]?.d ?? MIN
   function setPlaying(on) {
     playing = on
     playT = 0
@@ -1297,11 +1313,15 @@ async function createTimeline(source, places) {
 
     if (playing) {
       // hold each entry long enough to read it, and wait while the panel is being read
-      const dwell = focused ? clamp(3.5 + focused.description.length / 28, 5, 16) : 2
+      // (as a window there is no panel to read: it just keeps building, and loops)
+      const dwell = !api.full ? 2.4 : focused ? clamp(3.5 + focused.description.length / 28, 5, 16) : 2
       if (!panel.matches(':hover')) playT += dt
       if (playT > dwell) {
         playT = 0
-        if (!step(1, { user: false })) setPlaying(false)
+        if (!step(1, { user: false })) {
+          if (api.full) setPlaying(false)
+          else goTo(storyD(), { user: false })
+        }
       }
     } else if (now - lastInput > 420) {
       // settle onto the nearest entry once the scrolling stops
@@ -1453,6 +1473,7 @@ async function createTimeline(source, places) {
   // --- input ---
   const canvas = renderer.domElement
   function onWheel(ev) {
+    if (!api.full) return // as a window it is a preview: the page scrolls as usual
     ev.preventDefault()
     const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1
     const delta = (Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * unit
@@ -1472,7 +1493,7 @@ async function createTimeline(source, places) {
   }
   let drag = null
   function onPointerDown(ev) {
-    if (ev.button > 0) return
+    if (ev.button > 0 || !api.full) return // a click on the window expands it (see the root listener)
     drag = { x: ev.clientX, moved: 0 }
     canvas.setPointerCapture(ev.pointerId)
   }
@@ -1489,7 +1510,7 @@ async function createTimeline(source, places) {
       drag.x = ev.clientX
       if (drag.moved > 6) goTo(target + dx * rig.pxToWorld)
     } else if (ev.pointerType === 'mouse') {
-      canvas.style.cursor = pick(ev) ? 'pointer' : 'grab'
+      canvas.style.cursor = !api.full || pick(ev) ? 'pointer' : 'grab'
     }
   }
   function onPointerUp(ev) {
@@ -1505,7 +1526,7 @@ async function createTimeline(source, places) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return
     const onControl = ev.target.closest?.('button, a') && (ev.key === ' ' || ev.key === 'Enter')
     let handled = true
-    if (ev.key === 'Escape') api.close()
+    if (ev.key === 'Escape') setFull(false)
     else if (onControl) return // let buttons and links activate normally
     else if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown' || ev.key === ' ' || ev.key === 'j' || ev.key === 'PageDown') step(1)
     else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' || ev.key === 'k' || ev.key === 'PageUp') step(-1)
@@ -1544,9 +1565,26 @@ async function createTimeline(source, places) {
     if (playing) step(1, { user: false })
   })
   $('.tml-close').addEventListener('click', () => api.close())
-  // keep Tab inside the dialog
+  $('.tml-shrink').addEventListener('click', () => setFull(false))
+  // as a window: the red dot closes it, and a click anywhere else (or Enter) expands it
+  $('.tml-titlebar .tl-close').addEventListener('click', (ev) => { ev.stopPropagation(); api.close() })
+  // (only a click that began on the window: the one on [▭ window] that just
+  // shrank it bubbles up here too, and must not expand it again)
+  let armed = false
+  root.addEventListener('pointerdown', () => { armed = api.open && !api.full })
+  root.addEventListener('click', () => {
+    if (armed && api.open && !api.full) setFull(true)
+    armed = false
+  })
+  root.addEventListener('keydown', (ev) => {
+    if (api.full || ev.target !== root || (ev.key !== 'Enter' && ev.key !== ' ')) return
+    ev.preventDefault()
+    ev.stopPropagation()
+    setFull(true)
+  })
+  // keep Tab inside the dialog (only while it fills the screen)
   root.addEventListener('focusout', (ev) => {
-    if (api.open && ev.relatedTarget && !root.contains(ev.relatedTarget)) root.focus()
+    if (api.open && api.full && ev.relatedTarget && !root.contains(ev.relatedTarget)) root.focus()
   })
 
   const onVisibility = () => {
@@ -1554,41 +1592,69 @@ async function createTimeline(source, places) {
     if (api.open && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(frame) }
   }
 
+  // Two sizes: a small window beside the terminal that plays through the story
+  // on its own, and the full screen, where you drive it.
   let returnFocus = null
-  api.show = ({ intro = true } = {}) => {
-    if (api.open) return
-    api.open = true
-    returnFocus = document.activeElement
-    document.documentElement.classList.add('timeline-on')
-    root.hidden = false
-    resize()
-    // start on an empty board and let the first entry build
-    const start = stops[0]?.d ?? MIN
-    pos = intro && !reduceMotion ? MIN - 30 : start
-    target = start
-    focused = undefined
+  function setFull(on) {
+    if (!api.open) return
+    api.full = on
+    root.classList.toggle('tml-win', !on)
+    document.documentElement.classList.toggle('timeline-on', on)
+    root.setAttribute('role', on ? 'dialog' : 'region')
+    if (on) root.setAttribute('aria-modal', 'true')
+    else root.removeAttribute('aria-modal')
+    root.setAttribute('aria-label', on ? '3D timeline' : '3D timeline preview — press Enter to expand')
+    root.tabIndex = on ? -1 : 0
+    focused = undefined // refresh the panel
     shown = ''
     lastInput = performance.now()
-    setPlaying(false)
+    if (on) {
+      setPlaying(false)
+      window.addEventListener('keydown', onKey, true)
+      returnFocus = root.contains(document.activeElement) ? null : document.activeElement
+      root.focus({ preventScroll: true })
+    } else {
+      window.removeEventListener('keydown', onKey, true)
+      setPlaying(!reduceMotion)
+      if (root.contains(document.activeElement)) {
+        if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true })
+        else document.activeElement.blur()
+      }
+    }
+    resize()
+  }
+  api.setFull = setFull
+
+  api.show = ({ intro = true, full = false } = {}) => {
+    if (api.open) return setFull(full)
+    api.open = true
+    root.hidden = false
+    // start on an empty board and fast-forward to where the story starts:
+    // the years before it build on the way there
+    const start = storyD()
+    pos = intro && !reduceMotion ? MIN - 30 : start
+    target = start
     window.addEventListener('resize', resize)
-    window.addEventListener('keydown', onKey, true)
     document.addEventListener('visibilitychange', onVisibility)
-    root.focus({ preventScroll: true })
+    setFull(full)
     lastT = performance.now()
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(frame)
   }
   api.close = () => {
     if (!api.open) return
+    const wasFull = api.full
     api.open = false
+    api.full = false
     cancelAnimationFrame(raf)
     setPlaying(false)
     window.removeEventListener('resize', resize)
     window.removeEventListener('keydown', onKey, true)
     document.removeEventListener('visibilitychange', onVisibility)
     root.hidden = true
+    root.classList.remove('tml-win')
     document.documentElement.classList.remove('timeline-on')
-    if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true })
+    if (wasFull && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true })
   }
   root.hidden = true
   return api

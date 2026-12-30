@@ -347,6 +347,19 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .tml-item.tml-within .tml-what::before { content: '↳ '; color: #6fe9ff; }
 .tml-item .tml-note { grid-column: 3; color: var(--dim); font-size: 0.9em; max-width: 72ch; }
 .tml-item .tml-skills { grid-column: 3; color: var(--dim); font-size: 0.85em; max-width: 72ch; }
+/* the years before the story starts, folded into one line */
+.tml-earlier { margin-top: 0.6rem; }
+.tml-earlier > summary {
+  cursor: pointer;
+  color: var(--accent);
+  list-style: none;
+  padding: 1px 0;
+}
+.tml-earlier > summary::-webkit-details-marker { display: none; }
+.tml-earlier > summary::before { content: '[+] '; }
+.tml-earlier[open] > summary::before { content: '[−] '; }
+.tml-earlier > summary:hover { text-decoration: underline; }
+.tml-earlier > .tml-list { margin-top: 0.3rem; }
 @media (max-width: 720px) {
   .tml-item {
     grid-template-columns: auto 1fr;

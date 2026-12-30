@@ -220,7 +220,6 @@ html.flyer-on #ads { display: none; }
   font-size: 9.5px; letter-spacing: 0.05em;
   color: color-mix(in srgb, var(--neon) 55%, #9fb4bf);
 }
-.ad-visitor { color: #ffe14d; text-shadow: 0 0 8px rgba(255, 225, 77, 0.6); }
 
 /* small screens: stack them, centered via equal insets (no translateX — the
    entrance keyframe overwrites transform, so centering can't live there) */

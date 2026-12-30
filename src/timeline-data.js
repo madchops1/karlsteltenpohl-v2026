@@ -160,6 +160,18 @@ export function buildTimeline(projects, extras = []) {
   return entries
 }
 
+// Where the story is told from: the list opens here, newest first, with
+// everything earlier folded away, and the 3D view fast-forwards to it.
+export const STORY_START = 'columbia-college-chicago'
+export function storyStart(entries) {
+  return entries.find((e) => e.id === STORY_START) || entries[0] || null
+}
+export function splitTimeline(entries) {
+  const cut = storyStart(entries)?.start ?? -Infinity
+  const newest = [...entries].reverse()
+  return { recent: newest.filter((e) => e.start >= cut), earlier: newest.filter((e) => e.start < cut) }
+}
+
 export function timelineSpan(entries) {
   if (!entries.length) return { first: 0, last: 0 }
   return { first: Math.floor(entries[0].start), last: Math.floor(entries[entries.length - 1].start) }
