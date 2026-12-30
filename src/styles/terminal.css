@@ -317,17 +317,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 /* ---- timeline listing (text output of `timeline`; the 3D view's own styles
    are in timeline.css, loaded with it) ---- */
-.tml-launch {
-  font: inherit;
-  color: var(--bg);
-  background: var(--accent);
-  border: none;
-  padding: 0.2rem 1ch;
-  margin: 0.25rem 0 0.9rem;
-  cursor: pointer;
-  font-weight: 700;
-}
-.tml-launch:hover { box-shadow: 0 0 14px rgba(51, 255, 51, 0.6); }
+.timeline > .meta { margin-bottom: 0.9rem; }
 .tml-list { list-style: none; }
 .tml-item {
   display: grid;

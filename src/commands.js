@@ -60,14 +60,12 @@ function hasWebGL() {
 }
 
 export function registerCommands(term) {
-  // the 3D view as a window beside the terminal, or (full) over it; says so in
-  // the terminal when WebGL is missing and it was asked for outright
-  async function openTimeline3D(full) {
-    if (await launchTimeline({ full })) return
-    if (full) {
-      term.print(renderHint('timeline: 3D needs WebGL, which this browser is not offering — the list above is the whole story.'))
-      term.scrollToPrompt()
-    }
+  // the 3D view, as a window beside the terminal; `say` reports a missing
+  // WebGL in the terminal (when it was asked for by name)
+  async function openTimeline3D({ say = false } = {}) {
+    if ((await launchTimeline()) || !say) return
+    term.print(renderHint('timeline: 3D needs WebGL, which this browser is not offering — the list above is the whole story.'))
+    term.scrollToPrompt()
   }
   const defs = [
     {
@@ -119,11 +117,11 @@ export function registerCommands(term) {
       desc: 'the whole story, building itself in 3D',
       run: (args) => {
         const listOnly = (args[0] || '').toLowerCase() === 'list'
-        const node = renderTimeline(timelineEntries, hasWebGL() ? () => openTimeline3D(true) : null)
+        const node = renderTimeline(timelineEntries)
         typewrite(node)
         term.print(node)
         term.scrollToNode(node)
-        if (!listOnly && effectsEnabled()) openTimeline3D(false)
+        if (!listOnly && effectsEnabled()) openTimeline3D({ say: true })
         return null
       },
       noAutoScroll: true,
@@ -157,10 +155,10 @@ export function registerCommands(term) {
         // the 3D timeline opens as a window in the corner once the page is
         // idle (three.js is its own chunk, so it never holds up the boot)
         if (effectsEnabled()) {
-          const open = () => openTimeline3D(false)
+          const open = () => openTimeline3D()
           'requestIdleCallback' in window ? requestIdleCallback(open, { timeout: 2500 }) : setTimeout(open, 1500)
         }
-        return renderHome(timelineEntries, hasWebGL() ? () => openTimeline3D(true) : null)
+        return renderHome(timelineEntries)
       },
     },
     {

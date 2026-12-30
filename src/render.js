@@ -116,8 +116,8 @@ export function renderProject(p) {
 }
 
 // home: the intro, then the whole story as the timeline list (every project is
-// on it); `onLaunch` is the 3D view's button, as in renderTimeline
-export function renderHome(entries, onLaunch) {
+// on it)
+export function renderHome(entries) {
   const frag = document.createDocumentFragment()
   frag.append(
     block([
@@ -134,7 +134,7 @@ export function renderHome(entries, onLaunch) {
     `type <code>help</code> for commands, <code>ls</code> for a plain list of projects, <code>open &lt;slug&gt;</code> to view one — or just click around.`
   )
   frag.append(hint)
-  frag.append(renderTimeline(entries, onLaunch, { back: false }))
+  frag.append(renderTimeline(entries, { back: false }))
   return frag
 }
 
@@ -146,17 +146,12 @@ export function earlierSummary(earlier) {
 }
 
 // Text form of the timeline: what the terminal prints, what crawlers and
-// no-WebGL visitors get. `onLaunch` opens the 3D view (omitted → no button).
-export function renderTimeline(entries, onLaunch, { back = true } = {}) {
+// no-WebGL visitors get (the 3D view opens in its own window beside it).
+export function renderTimeline(entries, { back = true } = {}) {
   const article = el('article', { class: 'project timeline' })
   article.append(el('h2', { text: 'Timeline' }))
   const first = entries[0].label.match(/\d{4}/)?.[0] ?? ''
   article.append(el('div', { class: 'meta', text: `${first} → present · ${entries.length} entries · newest first · ~/timeline` }))
-  if (onLaunch) {
-    const btn = el('button', { class: 'tml-launch', type: 'button', text: '▶ watch it build in 3D' })
-    btn.addEventListener('click', onLaunch)
-    article.append(btn)
-  }
   // newest first; the years before the story starts fold into one line
   const item = (e) => {
     // a moment within a role is marked as part of it

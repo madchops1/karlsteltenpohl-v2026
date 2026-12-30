@@ -102,8 +102,7 @@ function homeHtml() {
 }
 
 // mirrors renderTimeline() in src/render.js as the home page shows it (no
-// back link), minus the 3D launch button (the client adds it on hydration,
-// when it knows WebGL is there)
+// back link)
 function timelineHtml() {
   const first = timeline[0].label.match(/\d{4}/)?.[0] ?? ''
   const item = (e) => {

@@ -9,6 +9,9 @@ or just click — every project from the previous site lives at the same
 - Vanilla HTML/CSS/JS + [Vite](https://vitejs.dev). One runtime dependency:
   [three](https://threejs.org) for the WebGL glitch reveal when media opens
   (lazy-loaded, skipped under `prefers-reduced-motion` / no WebGL / no JS).
+- The masthead banner is a live 3D ASCII render (`src/banner3d.js`): the block
+  letters are rebuilt as voxels, rendered offscreen, and drawn back into a `<pre>`
+  as glyphs every frame. The static banner stays underneath as the fallback.
 - Build-time prerender: `scripts/prerender.mjs` stamps a real static HTML page
   per project (full content, per-page meta/OG, sitemap), and `scripts/verify.mjs`
   fails the build unless all 26 projects are present and complete.
@@ -40,8 +43,8 @@ into one line; the 3D view fast-forwards to that entry and plays on from it
 (the `timeline` command prints the list again; the old
 `/timeline` URL loads home). The 3D view opens as a second window in the
 corner once the page is idle and plays through on its own; a click (or Enter) expands it to the
-full screen, and Esc or `[▭ window]` shrinks it back. The red dot closes it,
-and "▶ watch it build in 3D" opens it full screen. Entries come from two places, merged by
+full screen, and Esc or `[▭ window]` shrinks it back. The red dot closes it.
+Entries come from two places, merged by
 `src/timeline-data.js`:
 
 - every entry in `projects.json` — its `year` places it; an `employer` field (or
