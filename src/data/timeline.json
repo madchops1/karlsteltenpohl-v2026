@@ -1,0 +1,419 @@
+[
+  {
+    "id": "born-in-a-tornado",
+    "kind": "life",
+    "date": "1985-07",
+    "label": "1985",
+    "short": "Born in a tornado",
+    "title": "Born in Dallas, Texas — in a tornado",
+    "description": "Born in Dallas, Texas, in 1985, while a tornado was on the ground. There is a story to this.",
+    "badge": { "name": "Born in a tornado", "icon": "Tornado", "note": "Dallas, TX" }
+  },
+  {
+    "id": "moved-to-illinois",
+    "kind": "life",
+    "date": "1989-01",
+    "label": "1989",
+    "short": "Moved to Illinois",
+    "title": "Moved to Illinois",
+    "description": "Left Texas for Illinois at three or four."
+  },
+  {
+    "id": "moved-back-to-texas",
+    "kind": "life",
+    "date": "1992-01",
+    "label": "1992",
+    "short": "Back to Texas",
+    "title": "Moved back to Texas",
+    "description": "Back to Texas at six or seven."
+  },
+  {
+    "id": "moved-back-to-illinois",
+    "kind": "life",
+    "date": "1995-01",
+    "label": "1995",
+    "short": "Back to Illinois",
+    "title": "Moved back to Illinois",
+    "description": "Back to Illinois in fourth grade, around ten, this time to stay."
+  },
+  {
+    "id": "konami-tour",
+    "kind": "life",
+    "date": "1996-01",
+    "label": "1996",
+    "short": "Toured Konami",
+    "title": "Toured Konami — first exposure to programming",
+    "description": "Toured Konami in 1996 and met the video game engineers and the testers. It was my first exposure to programming."
+  },
+  {
+    "id": "philmont",
+    "kind": "life",
+    "date": "2000-07",
+    "label": "2000 · age 15",
+    "short": "Philmont · 76 miles",
+    "title": "Philmont — 76 miles on foot",
+    "description": "Two weeks backpacking Philmont Scout Ranch outside Cimarron, New Mexico, at 15: 76 miles of trail with everything on my back.",
+    "place": { "name": "Cimarron, NM", "lat": 36.51, "lon": -104.92 },
+    "badge": { "name": "Backpacking", "icon": "Backpack", "note": "Philmont · 76 miles" }
+  },
+  {
+    "id": "sea-base",
+    "kind": "life",
+    "date": "2000-08",
+    "label": "2000 · age 15",
+    "short": "Sea Base · Bahamas",
+    "title": "Sea Base — two weeks under sail in the Bahamas",
+    "description": "Two weeks sailing the Abacos in the Bahamas with Sea Base, at 15, living aboard a 60-foot sailboat.",
+    "place": { "name": "Abaco, Bahamas", "lat": 26.4, "lon": -77.1 },
+    "badge": { "name": "Sea Base", "icon": "Sailboat", "note": "60′ sailboat" }
+  },
+  {
+    "id": "glen-ellyn-elementary",
+    "kind": "education",
+    "date": "1990-08",
+    "end": "1992-06",
+    "label": "1990–1992",
+    "short": "K–1 · Glen Ellyn",
+    "title": "Kindergarten and 1st grade — Glen Ellyn, IL",
+    "description": "Kindergarten and first grade in Glen Ellyn, Illinois."
+  },
+  {
+    "id": "mendenhall-elementary",
+    "kind": "education",
+    "date": "1992-08",
+    "end": "1995-01",
+    "label": "1992–1995",
+    "short": "2–4 · Mendenhall",
+    "title": "Mendenhall — grades 2–4, Texas",
+    "description": "Second through fourth grade at Mendenhall, back in Texas."
+  },
+  {
+    "id": "wild-rose-elementary",
+    "kind": "education",
+    "date": "1995-01",
+    "end": "1996-06",
+    "label": "1995–1996",
+    "short": "4–5 · Wild Rose",
+    "title": "Wild Rose — grades 4–5, Illinois",
+    "description": "The rest of fourth grade and fifth at Wild Rose, in Illinois."
+  },
+  {
+    "id": "wredling-middle-school",
+    "kind": "education",
+    "date": "1996-08",
+    "end": "1999-06",
+    "label": "1996–1999",
+    "short": "6–8 · Wredling",
+    "title": "Wredling Middle School — grades 6–8",
+    "description": "Sixth through eighth grade at Wredling Middle School."
+  },
+  {
+    "id": "st-francis-freshman-year",
+    "kind": "education",
+    "date": "1999-08",
+    "end": "2000-06",
+    "label": "1999–2000",
+    "short": "Freshman · St. Francis",
+    "title": "St. Francis — freshman year",
+    "description": "Freshman year of high school at St. Francis."
+  },
+  {
+    "id": "st-charles-north-high-school",
+    "kind": "education",
+    "date": "2000-08",
+    "end": "2003-06",
+    "label": "2000–2003",
+    "short": "10–12 · St. Charles North",
+    "title": "St. Charles North High School — sophomore to senior year",
+    "description": "Sophomore through senior year at St. Charles North High School."
+  },
+  {
+    "id": "started-skiing",
+    "kind": "life",
+    "date": "1989-12",
+    "label": "age 4",
+    "short": "Started skiing",
+    "title": "Started skiing",
+    "description": "On skis for the first time at four.",
+    "badge": { "name": "Skiing", "icon": "Skiing", "note": "since age 4" }
+  },
+  {
+    "id": "started-skateboarding",
+    "kind": "life",
+    "date": "1994-09",
+    "label": "4th grade",
+    "short": "Started skateboarding",
+    "title": "Started skateboarding",
+    "description": "Picked up a skateboard in fourth grade.",
+    "badge": { "name": "Skateboarding", "icon": "Skateboarding", "note": "since 4th grade" }
+  },
+  {
+    "id": "started-snowboarding",
+    "kind": "life",
+    "date": "1997-12",
+    "label": "age 12",
+    "short": "Started snowboarding",
+    "title": "Started snowboarding",
+    "description": "Traded two planks for one at twelve and started snowboarding.",
+    "badge": { "name": "Snowboarding", "icon": "Snowboarding", "note": "since age 12" }
+  },
+  {
+    "id": "concert-band",
+    "kind": "life",
+    "date": "1995-08",
+    "end": "2003-06",
+    "label": "1995–2003 · grades 5–12",
+    "short": "Concert band",
+    "title": "Concert band — 5th through 12th grade",
+    "description": "Played in concert band from fifth grade through senior year of high school.",
+    "badge": { "name": "Percussion", "icon": "Xylophone", "note": "concert band" }
+  },
+  {
+    "id": "high-risk-behavior",
+    "kind": "life",
+    "date": "1999-08",
+    "end": "2003-06",
+    "label": "1999–2003 · high school",
+    "short": "HRB · High Risk Behavior",
+    "title": "HRB — High Risk Behavior",
+    "description": "High Risk Behavior, HRB for short: my band through all four years of high school.",
+    "badge": { "name": "Drumset", "icon": "Drumset" }
+  },
+  {
+    "id": "hrb-battle-of-the-bands-2002",
+    "date": "2002-04",
+    "label": "2002",
+    "within": "high-risk-behavior",
+    "short": "Battle of the Bands 2002",
+    "title": "HRB plays Battle of the Bands 2002",
+    "description": "High Risk Behavior took the stage at the 2002 Battle of the Bands."
+  },
+  {
+    "id": "hrb-battle-of-the-bands-2003",
+    "date": "2003-04",
+    "label": "2003",
+    "within": "high-risk-behavior",
+    "short": "Battle of the Bands 2003",
+    "title": "HRB plays Battle of the Bands 2003",
+    "description": "High Risk Behavior took the stage at the 2003 Battle of the Bands."
+  },
+  {
+    "id": "marching-band",
+    "kind": "life",
+    "date": "2000-08",
+    "end": "2003-06",
+    "label": "2000–2003 · grades 10–12",
+    "short": "Marching band",
+    "title": "Marching band — 10th through 12th grade",
+    "description": "Marched with the band at St. Charles North, sophomore through senior year.",
+    "badge": { "name": "Marching band snare", "icon": "Snare" }
+  },
+  {
+    "id": "estes-park-backpacking",
+    "kind": "life",
+    "date": "2003-07",
+    "label": "2003 or 2005",
+    "short": "Backpacking · Estes Park",
+    "title": "Backpacking near Estes Park, Colorado",
+    "description": "A backpacking trip out to Colorado, in the Estes Park area.",
+    "place": { "name": "Estes Park, CO", "lat": 40.38, "lon": -105.52 },
+    "badge": { "name": "Backpacking", "icon": "Backpack", "note": "Estes Park" }
+  },
+  {
+    "id": "columbia-college-chicago",
+    "kind": "education",
+    "date": "2003-08",
+    "end": "2004",
+    "label": "2003–2004",
+    "title": "Columbia College Chicago — Film",
+    "description": "Studied film at Columbia College Chicago."
+  },
+  {
+    "id": "elgin-community-college",
+    "kind": "education",
+    "date": "2003-08",
+    "end": "2005",
+    "label": "2003–2005",
+    "title": "Elgin Community College — Graphic Design",
+    "description": "Studied graphic design at Elgin Community College."
+  },
+  {
+    "id": "goreturnme-redeye-big-idea",
+    "date": "2014-11",
+    "within": "goreturnme",
+    "short": "1st place · RedEye Big Idea",
+    "title": "GoReturnMe wins 1st place at the RedEye Big Idea Awards",
+    "description": "GoReturnMe took 1st place at the RedEye Big Idea Awards in Chicago."
+  },
+  {
+    "id": "goreturnme-kickstarter",
+    "date": "2015-03",
+    "within": "goreturnme",
+    "short": "Kickstarter campaign",
+    "title": "GoReturnMe Kickstarter campaign",
+    "description": "Took GoReturnMe, the cloud-based, reward-driven lost & found, to Kickstarter.",
+    "video": { "src": "/videos/goreturnme-kickstarter.mp4", "poster": "/images/projects/goreturnme/video-poster.jpg", "title": "GoReturnMe Kickstarter campaign video", "start": 120 },
+    "links": [{ "label": "Kickstarter campaign", "url": "https://www.kickstarter.com/projects/goreturnme/goreturnme-cloud-based-reward-driven-lost-and-foun" }]
+  },
+  {
+    "id": "superfly",
+    "kind": "role",
+    "date": "2015-09",
+    "end": "2016-09",
+    "title": "Director of Technology - Superfly",
+    "job": "Director of Technology",
+    "company": "Superfly",
+    "skills": ["Technical direction", "DevOps", "High-traffic scaling", "AWS", "Drupal", "Headless Drupal"],
+    "description": "A year leading technology at Superfly, the company behind Bonnaroo and Outside Lands. Launched the sites for three events: Cocktail Magic, Bonnaroo 2016 and Outside Lands 2016, and built lynyrdskynyrd.com along the way."
+  },
+  {
+    "id": "lynyrd-skynyrd-website",
+    "date": "2016-01",
+    "label": "2015–2016",
+    "within": "superfly",
+    "short": "lynyrdskynyrd.com",
+    "title": "Superfly - Lynyrd Skynyrd Website",
+    "description": "Built lynyrdskynyrd.com, the band’s website, while at Superfly."
+  },
+  {
+    "id": "cocktail-magic-website",
+    "date": "2016-02",
+    "within": "superfly",
+    "short": "Cocktail Magic",
+    "title": "Superfly - Cocktail Magic Website",
+    "skills": ["Technical direction", "DevOps"],
+    "description": "Directed and launched the website for Cocktail Magic, Superfly's cocktail event."
+  },
+  {
+    "id": "topiary-communications",
+    "kind": "consulting",
+    "date": "2016",
+    "end": "2019",
+    "title": "Engineering Consultant - Topiary Communications",
+    "description": "Engineering consulting through Topiary Communications LLC, Chicago."
+  },
+  {
+    "id": "desire-director-of-engineering",
+    "date": "2026-01",
+    "within": "the-desire-company",
+    "job": "Director of Engineering",
+    "short": "Promoted to Director",
+    "title": "Promoted to Director of Engineering",
+    "description": "After six and a half years as Sr. Full Stack Engineer at The Desire Company, stepped up to lead the engineering team as Director of Engineering."
+  },
+  {
+    "id": "terminal-site-relaunch",
+    "date": "2026-07",
+    "title": "karlsteltenpohl.com relaunched as a terminal",
+    "skills": ["JavaScript", "Vite", "Three.js"],
+    "description": "Replaced the old Squarespace portfolio with a hand-built ASCII terminal: every project kept its URL, everything else is new."
+  },
+  {
+    "id": "moved-to-chicago",
+    "kind": "life",
+    "date": "2009-01",
+    "label": "2009",
+    "short": "Moved to Chicago",
+    "title": "Moved to Chicago",
+    "description": "Moved into the city: Chicago, Illinois."
+  },
+  {
+    "id": "moved-to-denver",
+    "kind": "life",
+    "date": "2022-01",
+    "label": "2022",
+    "short": "Moved to Denver",
+    "title": "Moved to Denver",
+    "description": "Left Chicago for Denver, Colorado, with the Front Range out the window."
+  },
+  {
+    "id": "sayulita",
+    "kind": "life",
+    "date": "2023-01",
+    "label": "2023",
+    "short": "Sayulita · first surf",
+    "title": "Sayulita, Mexico",
+    "description": "A trip to Sayulita, on Mexico’s Pacific coast, and my first time surfing.",
+    "place": { "name": "Sayulita, Mexico", "lat": 20.87, "lon": -105.44 },
+    "badge": { "name": "Surfing", "icon": "Surfing", "note": "first time · Sayulita" }
+  },
+  {
+    "id": "ecuador-galapagos-colombia",
+    "kind": "life",
+    "date": "2023-06",
+    "label": "2023",
+    "short": "Ecuador · Galápagos · Colombia",
+    "title": "Ecuador, the Galápagos and Colombia",
+    "description": "A trip through Ecuador, out to the Galápagos Islands, and on to Colombia.",
+    "place": { "name": "Galápagos, Ecuador", "lat": -0.74, "lon": -90.31 }
+  },
+  {
+    "id": "los-cabos",
+    "kind": "life",
+    "date": "2024-11",
+    "label": "November 2024",
+    "short": "Los Cabos, Mexico",
+    "title": "Los Cabos, Mexico",
+    "description": "A November trip to Los Cabos, at the tip of Baja California Sur.",
+    "place": { "name": "Los Cabos, Mexico", "lat": 22.89, "lon": -109.92 }
+  },
+  {
+    "id": "maldives",
+    "kind": "life",
+    "date": "2025-01",
+    "label": "2025",
+    "short": "Maldives",
+    "title": "The Maldives",
+    "description": "A trip to the Maldives, out in the Indian Ocean.",
+    "place": { "name": "Maldives", "lat": 4.17, "lon": 73.51 }
+  },
+  {
+    "id": "cayman-islands-christmas",
+    "kind": "life",
+    "date": "2025-12",
+    "label": "Christmas 2025",
+    "short": "Cayman Islands · Christmas",
+    "title": "Christmas in the Cayman Islands",
+    "description": "Spent Christmas 2025 in the Cayman Islands.",
+    "place": { "name": "Cayman Islands", "lat": 19.31, "lon": -81.25 }
+  },
+  {
+    "id": "chicago-lakes",
+    "kind": "life",
+    "date": "2026-07",
+    "label": "2026",
+    "short": "Chicago Lakes",
+    "title": "Backpacking Chicago Lakes, Colorado",
+    "description": "A backpacking trip up to the Chicago Lakes, in Colorado.",
+    "place": { "name": "Chicago Lakes, CO", "lat": 39.61, "lon": -105.64 },
+    "badge": { "name": "Backpacking", "icon": "Backpack", "note": "Chicago Lakes" }
+  },
+  {
+    "id": "summit-mt-bierstadt",
+    "kind": "summit",
+    "date": "2025-06-07",
+    "peak": { "name": "Mt. Bierstadt", "elevation": 14066, "range": "Front Range" },
+    "links": [{ "label": "14ers.com checklist", "url": "https://www.14ers.com/php14ers/checklist.php?usernum=144555&checklist=14ers" }]
+  },
+  {
+    "id": "summit-grays-peak",
+    "kind": "summit",
+    "date": "2025-07-19",
+    "peak": { "name": "Grays Peak", "elevation": 14275, "range": "Front Range" },
+    "links": [{ "label": "14ers.com checklist", "url": "https://www.14ers.com/php14ers/checklist.php?usernum=144555&checklist=14ers" }]
+  },
+  {
+    "id": "summit-torreys-peak",
+    "kind": "summit",
+    "date": "2025-07-19",
+    "peak": { "name": "Torreys Peak", "elevation": 14272, "range": "Front Range" },
+    "links": [{ "label": "14ers.com checklist", "url": "https://www.14ers.com/php14ers/checklist.php?usernum=144555&checklist=14ers" }]
+  },
+  {
+    "id": "summit-mt-democrat",
+    "kind": "summit",
+    "date": "2025-06-14",
+    "peak": { "name": "Mt. Democrat", "elevation": 14154, "range": "Mosquito Range" },
+    "links": [{ "label": "14ers.com checklist", "url": "https://www.14ers.com/php14ers/checklist.php?usernum=144555&checklist=14ers" }]
+  }
+]

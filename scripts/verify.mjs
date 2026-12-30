@@ -150,10 +150,31 @@ for (const slug of SLUGS) {
   check(listed.includes(`${ORIGIN}/projects/${slug}`), `home: JSON-LD ItemList missing ${slug}`)
 }
 
+// timeline: a static page listing every project (plus timeline-only moments)
+const timelinePage = await readFile(new URL('timeline.html', dist), 'utf8').catch(() => '')
+check(timelinePage.includes('class="project timeline"'), 'timeline: page missing or without timeline markup')
+check(
+  timelinePage.includes(`<link rel="canonical" href="${ORIGIN}/timeline"`),
+  'timeline: bad canonical'
+)
+const timelineItems = [...timelinePage.matchAll(/class="tml-item /g)].length
+check(
+  timelineItems >= SLUGS.length,
+  `timeline: expected at least ${SLUGS.length} entries, found ${timelineItems}`
+)
+for (const slug of SLUGS) {
+  check(timelinePage.includes(`href="${BASE}/projects/${slug}"`), `timeline: missing entry for ${slug}`)
+}
+check(
+  ldNode(ldGraph(timelinePage, 'timeline'), 'WebPage')?.url === `${ORIGIN}/timeline`,
+  'timeline: JSON-LD WebPage missing or wrong url'
+)
+
 // sitemap, CNAME, 404
 const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8').catch(() => '')
 const locs = [...sitemap.matchAll(/<loc>/g)].length
-check(locs === SLUGS.length + 1, `sitemap: expected ${SLUGS.length + 1} <loc>, found ${locs}`)
+// home + timeline + one per project
+check(locs === SLUGS.length + 2, `sitemap: expected ${SLUGS.length + 2} <loc>, found ${locs}`)
 check(
   (await stat(new URL('CNAME', dist)).catch(() => null)) !== null,
   'missing CNAME in dist'
@@ -168,4 +189,4 @@ if (errors.length) {
   for (const e of errors) console.error('  ✗ ' + e)
   process.exit(1)
 }
-console.log(`verify ok: ${SLUGS.length} project pages, home listing, JSON-LD, sitemap, CNAME, 404`)
+console.log(`verify ok: ${SLUGS.length} project pages, home listing, timeline, JSON-LD, sitemap, CNAME, 404`)

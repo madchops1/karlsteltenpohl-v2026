@@ -1,5 +1,5 @@
 import { Terminal } from './terminal.js'
-import { registerCommands, applyCrtPreference } from './commands.js'
+import { registerCommands, applyCrtPreference, closeTimeline } from './commands.js'
 import { initRouter, commandForPath } from './router.js'
 import { initBackground, startFlyer } from './background.js'
 import { initAds } from './ads.js'
@@ -20,7 +20,12 @@ initRouter(term)
 // Returned command output types itself out; frames glitch in when reached.
 // Running a new command finishes whatever is still typing.
 term.decorate = (node) => typewrite(node, { follow: true, scroller: term.scroller })
-term.beforeExec = finishActive
+// …and closes the 3D timeline, so a link clicked inside it (or the back
+// button) lands on a visible terminal.
+term.beforeExec = () => {
+  finishActive()
+  closeTimeline()
+}
 
 // Anything with data-cmd (palette chips, the masthead QR badge) runs a command.
 document.addEventListener('click', (e) => {
@@ -59,6 +64,7 @@ let konamiI = 0
 let flyerOn = false
 window.addEventListener('keydown', (e) => {
   if (flyerOn) return // the flyer owns the keyboard while it runs
+  if (document.documentElement.classList.contains('timeline-on')) return // so does the 3D timeline
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key
   if (key === KONAMI[konamiI]) {
     if (konamiI >= 8) { e.preventDefault(); e.stopPropagation() } // don't leak B/A/⏎ to the prompt

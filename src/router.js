@@ -19,6 +19,7 @@ export function commandForPath(pathname) {
   }
   path = path.replace(/\/+$/, '') || '/'
   if (path === '/') return 'home'
+  if (path === '/timeline') return 'timeline'
   const m = path.match(/^\/projects\/([a-z0-9-]+)$/i)
   if (m) return `open ${m[1]}`
   return null

@@ -29,7 +29,80 @@ npm run preview   # serve dist/
 Squarespace site by `scripts/migrate.mjs` — do not re-run it; edit the JSON).
 Images live in `public/images/projects/<slug>/`.
 
+## Timeline
+
+`/timeline` (the `timeline` command) is the whole story oldest-first: a 3D
+infographic that builds left to right as you move through the years
+(`src/timeline.js`, its own lazy chunk) over a plain text list that
+is also the prerendered page. Entries come from two places, merged by
+`src/timeline-data.js`:
+
+- every entry in `projects.json` — its `year` places it; an `employer` field (or
+  `"kind": "role"`) makes it a role, anything else is a project;
+- `src/data/timeline.json` — moments that are *only* on the timeline:
+
+```json
+{
+  "id": "unique-id",
+  "date": "2014-06",
+  "end": "2015-01",
+  "kind": "moment",
+  "title": "Short title",
+  "description": "A sentence or two.",
+  "skills": ["PHP", "MySQL"],
+  "image": { "src": "/images/timeline/unique-id.jpg", "alt": "…" },
+  "links": [{ "label": "Read more", "url": "https://…" }]
+}
+```
+
+Only `date` (`YYYY` or `YYYY-MM`) and `title` are required. `end` may be
+`"present"`; `kind` may also be `role`, `consulting`, `education` or `project`
+(all drawn as bars, a `moment` included: without an `end` it is a one-month sliver with its title trailing after it). A `role` here also takes `job`
+and `company`, shown as "job @ company" while it runs. A `projects.json` entry
+takes `"kind": "consulting"` the same way.
+
+A moment can belong to a role: give it `"within": "<the role's id or slug>"`
+(either file). It keeps its own block, tied to the role's block by a line, and
+the role's panel lists it. If it has an image, the picture stands on its block.
+Add `"job"` to such a moment when the title changed there (a promotion), and
+`"short"` for the few words shown beside its block.
+
+A mountain climbed is a `summit`: it needs no title, only the day and the peak.
+
+```json
+{
+  "id": "summit-mt-bierstadt",
+  "kind": "summit",
+  "date": "2024-07-13",
+  "peak": { "name": "Mt. Bierstadt", "elevation": 14066, "range": "Front Range" },
+  "links": [{ "label": "14ers.com checklist", "url": "https://…" }]
+}
+```
+
+It is drawn like a moment, captioned with the peak and its height, and earns a
+round peak badge on the board and in the tray. A summit with an empty `date`
+is left off the timeline until the date is filled in.
+
+`"kind": "life"` is for everything that is not work (where it started, trips,
+time outdoors). It is drawn like a moment; `"label"` says when in its own words
+while `date` places it. Any entry may carry
+`"badge": { "name": "Philmont", "icon": "Backpack", "note": "76 miles" }` to earn
+a round badge of its own (`icon` is a key in `src/skill-icons.js`).
+
+`src/data/places.json` lists where home was, oldest first
+(`{ "date": "2009", "name": "Chicago, IL", "lat": 41.88, "lon": -87.63 }`). The
+3D view shows it as a globe that turns to the current home, with an arc drawn
+for each move.
+
+A `projects.json` entry may add `"start"` / `"end"` (`YYYY-MM`) beside `year`
+to place its block to the month; `year` stays the visible label. Role titles
+and dates follow the LinkedIn profile.
+
+`skills` (optional, on `projects.json` entries too) lists the proficiencies an
+entry used. Each distinct name becomes a badge on the board where it first
+appears, so spell a skill the same way everywhere.
+
 ## Commands
 
-`help` `ls` `open <slug>` `about` `contact` `home` `clear` `crt on|off` `glitch`
+`help` `ls` `open <slug>` `timeline` `about` `contact` `home` `clear` `crt on|off` `glitch`
 — plus tab completion, arrow-key history, and a few easter eggs.

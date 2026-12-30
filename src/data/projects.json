@@ -3,6 +3,7 @@
     "slug": "cvj-1",
     "title": "CVJ-1 VJ Deck",
     "year": "2024–Present",
+    "skills": ["Hardware design", "Touchscreen UI"],
     "description": "The CVJ-1 is a compact touchscreen VJ deck built for performing live visuals with the immediacy of a DJ controller. Designed around VISUALZ 3, it combines a dedicated hardware interface, real-time visual mixing, audio-reactive control, clip-based layers, shaders, effects, and performance tools into one portable unit.\n\nInstead of treating video as something that only gets produced ahead of time, the CVJ-1 makes visuals playable. Artists can mix layers, trigger clips, react to music, adjust effects, and control a full visual set from a focused touchscreen workstation built specifically for VJs.\n\nThe goal was to create the video counterpart to a DJ deck: a self-contained device for generating, shaping, and performing visuals live. Whether used on stage, in a studio, or as part of a larger live production rig, the CVJ-1 gives visual artists a dedicated instrument for real-time performance.",
     "images": [
       {
@@ -23,6 +24,7 @@
     "slug": "visualz",
     "title": "VISUALZ VJ Workstation v3.x.x",
     "year": "2026–Present",
+    "skills": ["SaaS", "Software design", "Hardware design", "Content marketplace", "Shaders", "MIDI", "Generative AI"],
     "description": "VISUALZ 3 is a real-time workstation for live visuals, built to make video feel as performable as audio. It brings creation, generation, mixing, effects, layers, shaders, and audio-reactive control into one focused app for VJs, artists, performers, and live event creators.\n\nInstead of jumping between multiple tools, VISUALZ lets you build and perform inside a single environment. You can mix clip-based layers, react to live audio, generate visual assets, patch effects, control visuals with MIDI, and shape a full live set in real time.\n\nVersion 3 expands the original VISUALZ concept into a more complete creative system, with built-in AI tools for generating video, shaders, 3D models, textures, sprite sheets, and plug-ins. It is designed for both experimentation and performance, whether you are running visuals from a laptop or using the CVJ-1, the world’s first fully integrated touchscreen VJ deck.\n\nVISUALZ 3 is built around one core idea: video deserves tools that are as immediate, expressive, and playable as music.",
     "images": [
       {
@@ -43,7 +45,11 @@
     "slug": "the-desire-company",
     "title": "Director of Engineering - The Desire Company 2019 - Present",
     "year": "2019–Present",
-    "description": "At The Desire Company, I lead the engineering team, promoted to director in 2025. I play a key role in shaping our tech product strategy for our portal and other properties. My work spans full-stack development, infrastructure, DevOps, and QA—while also helping define and execute on the roadmap alongside cross-functional teams.\n\nWith 20 years of engineering experience and several years in director-level leadership, I focus on building scalable, reliable systems and driving efficient, high-velocity development. From writing critical platform code to mentoring engineers and aligning tech execution with business goals, I’m committed to delivering products that support growth and real-world impact.",
+    "start": "2019-06",
+    "job": "Sr. Full Stack Engineer",
+    "skills": ["Engineering leadership", "Full-stack", "Infrastructure", "DevOps", "QA", "Product strategy", "Mentoring", "AI engineering", "Loop engineering"],
+    "kind": "role",
+    "description": "At The Desire Company, I lead the engineering team: I joined as Sr. Full Stack Engineer in June 2019 and was promoted to Director of Engineering in January 2026. I play a key role in shaping our tech product strategy for our portal and other properties. My work spans full-stack development, infrastructure, DevOps, and QA—while also helping define and execute on the roadmap alongside cross-functional teams.\n\nWith 20 years of engineering experience and several years in director-level leadership, I focus on building scalable, reliable systems and driving efficient, high-velocity development. From writing critical platform code to mentoring engineers and aligning tech execution with business goals, I’m committed to delivering products that support growth and real-world impact.",
     "images": [
       {
         "src": "/images/projects/the-desire-company/01.jpg",
@@ -63,6 +69,7 @@
     "slug": "realtimefetch",
     "title": "Realtime Fetch — Live Web Pages for AI Tools",
     "year": "2026",
+    "skills": ["MCP", "Web scraping", "API design", "Python", "Node.js", "Browser extensions", "Open source"],
     "description": "Realtime Fetch is a plugin that lets your AI tools read the live web. Paste a link into Claude, ChatGPT, Cursor, VS Code with Copilot, Codex, or Gemini CLI, and it fetches that page at that moment, renders the JavaScript in a real browser when it needs to, strips away the navigation and ads, and hands the main content back to the AI as clean markdown. No cached copy, no stale search index: the page as it is right now.\n\nFor pages behind a login, a companion browser extension reads them in your own signed-in browser. You approve each site, access is read-only, no password or cookie is ever read, and the page is turned into markdown on your own computer, so your AI can check your orders, dashboards, or account pages the same way you would.\n\nUnder the hood it is a hosted scraping API (POST /v1/scrape) with an MCP endpoint, Python and Node client packages, and a plugin directory for installing it into each AI tool. Pricing is simple: 100 free scrapes, then a penny per successful page. The code is open source under AGPL-3.0.\n\nThe idea is that the live web should arrive as data: flight prices, docs, listings, articles, whatever your question needs, read fresh and delivered in a form your AI can actually use.",
     "images": [
       {
@@ -87,6 +94,7 @@
     "slug": "straightpathforward",
     "title": "StraightPath Forward — Budgeting App",
     "year": "2026",
+    "skills": ["Product"],
     "description": "StraightPath Forward is a forward-looking budgeting app built around a simple idea: your money lives on a calendar, so your budget should too. Instead of categorizing last month's spending, you lay out the year ahead—every paycheck, bill, transfer, and goal—across all of your accounts at once, and watch the running balances play out day by day.\n\nEach account gets its own ledger—checking, savings, credit cards, loans, retirement—sitting side by side, so you can see exactly how a transfer on the 15th ripples through every balance. Line items carry category tags like housing, food, dining, savings, and transport; recurring transactions repeat themselves automatically; and transfers stay linked between accounts. A month scrubber and a Detail/Years toggle let you zoom from a single day all the way out to a multi-year view.\n\nThe bottom line is always in view. Live per-account totals and per-category rollups update as you plan, so you can answer \"can I afford this?\" before it happens rather than after. Past months lock to keep your history intact, and everything you enter exports and imports as your own data.\n\nIt's a personal-finance tool for people who think in cash flow: a spreadsheet's flexibility with a purpose-built interface for planning the straight path forward.",
     "images": [
       {
@@ -107,6 +115,7 @@
     "slug": "58peaks",
     "title": "58peaks",
     "year": "2025",
+    "skills": ["Graphic design", "Illustration"],
     "description": "58Peaks.net is my passion project—a creative journey to capture the beauty and spirit of Colorado’s 14ers through art and design. Each poster in the series is a hand-crafted tribute to one of Colorado’s 58 peaks over 14,000 feet, blending my love for the outdoors with my background in design and technology.\n\nWhat started as a personal challenge—to summit, and learn about these mountains—has grown into a collection that celebrates adventure, resilience, and the landscapes that inspire us. For me, 58Peaks is more than artwork; it’s a way to share the awe of these summits and to connect with others who find meaning in the mountains.",
     "images": [
       {
@@ -126,6 +135,10 @@
       {
         "label": "58Peaks.net",
         "url": "https://58peaks.net"
+      },
+      {
+        "label": "Summit dates on 14ers.com",
+        "url": "https://www.14ers.com/php14ers/checklist.php?usernum=144555&checklist=14ers"
       }
     ]
   },
@@ -133,6 +146,7 @@
     "slug": "visualz-v1-v2",
     "title": "VISUALZ VJ Worksation v1.x.x & v2.x.x",
     "year": "2018–2025",
+    "skills": ["SaaS", "Software design", "Hardware design", "Product"],
     "description": "Since 2018 I’ve been building VISUALZ (visualzstudio.com), a project that’s grown into a fully-fledged tool for DJs, artists, and performers to bring their music to life with real-time, audio-reactive visuals.\n\nWhat started as a creative experiment has gone through dozens of versions and iterations, each one pushing the boundaries of what live visuals can be. Along the way, I’ve designed not only the software but also hardware that’s currently in development—making VISUALZ a complete platform for performance and expression.\n\nAt its core, VISUALZ is about merging sound and light in a way that feels intuitive, immersive, and powerful. It’s a project that’s continually evolving, shaped by feedback from the community and my own obsession with the intersection of music, technology, and design.",
     "images": [
       {
@@ -153,6 +167,7 @@
     "slug": "robot-and-puppy-2",
     "title": "Robot & Puppy Coloring Book #2",
     "year": "2018",
+    "skills": ["Illustration"],
     "description": "The second coloring book in the series.",
     "images": [
       {
@@ -173,6 +188,7 @@
     "slug": "robot-and-puppy-1",
     "title": "Robot and Puppy Coloring Book #1",
     "year": "2017",
+    "skills": ["Illustration"],
     "description": "The first in the coloring book series.",
     "images": [
       {
@@ -193,6 +209,7 @@
     "slug": "json-threejs-character-generator",
     "title": "JSON Three.js Character Generator",
     "year": "2017",
+    "skills": ["JavaScript", "Three.js", "3D graphics"],
     "description": "Building a 3D character from scratch in Three.js can sometimes feel like sculpting in code—painstaking to position each limb, sweat over materials and geometry settings, and then wire up animation logic. What if you could define your entire character—head, torso, arms, legs, tails or even antennae—in a single JSON-like object, and have it instantiated, shaded, and ready-to-animate with one constructor call? That’s exactly what the Robot + Puppy character generator does.\n\nObject-Notation Bootstrap Define any number of body parts and dimensions in a plain JavaScript object. No more copy-pasting sphere or box geometry setups for every limb.\n\nAutomatic Grouping & Positioning Each part is added to a central THREE.Group so you can move, rotate or scale your whole character as one.\n\nCustomizable Materials Supply material parameters (colors, shininess, textures) per-part or let it fall back to sensible defaults.\n\nBuilt-In Animations & Behaviors Robots blink, move mouths and grab; puppies wag tails, blink, lick and follow your mouse pointer—all without extra animation boilerplate.\n\nEasy Scene Integration A simple addCharacter(bodyDims, x, y, z, key) call places your character in the scene, ready for lights, camera and orbit controls.\n\nAt its core is Character.js, a single class that:\n\nParses your dimensions object, looping through keys like head, body, armLeft, legRight, etc.\n\nCreates the appropriate THREE.Geometry (BoxGeometry, SphereGeometry, CylinderGeometry, etc.) with your sizes.\n\nApplies MeshPhongMaterial (or your custom material options) and enables shadows.\n\nPositions each mesh relative to a central pivot, so limbs sit correctly on the torso.\n\nAdds each mesh to a THREE.Group, exposing that group for scene insertion.\n\nYou never have to manually compute offsets or parent/child relationships—Character.js does it for you.\n\n1. Include Three.js and the character generator.\n\n2. Define Your Character\n\n3. Define Your Character\n\nPlay with it live on CodePen: https://codepen.io/madchops/pen/GWrvWN\n\nGrab the source (Character.js) on GitHub: https://github.com/madchops1/robotandpuppy-threejs\n\nSpeed: Spin up placeholders or fully featured characters in minutes.\n\nFlexibility: Swap shapes, colors or entire parts by editing your dimensions object.\n\nScalability: Add new body parts—wings, tails, tools—without touching the core generator code.\n\nMaintainability: Centralized character logic keeps your scene code clean and focused on choreography.\n\nWhether you’re prototyping game avatars, building a 3D chat app or just exploring creative coding, this generator turns hours of setup into a few lines of JSON. Give your next Three.js project a head start—literally—by bootstrapping your characters from object notation to fully interactive 3D models.\n\nExplore the live demo on CodePen—adapt the JSON to your imagination, and get your Three.js characters running in record time.",
     "images": [
       {
@@ -217,6 +234,7 @@
     "slug": "dutchess-ai",
     "title": "Dutchess.ai - 2017",
     "year": "2017",
+    "skills": ["JavaScript", "AWS", "Machine learning", "Algorithmic trading"],
     "description": "Automated trading experiments, machine learning / ai trading bot. Used AWS for machine learning training and models. Connects to various markets for trading. Many different algorithms and trading strategies.\n\nRepository: https://github.com/madchops1/Dutchess.ai",
     "images": [
       {
@@ -237,6 +255,9 @@
     "slug": "oranj-financial-advisor-tools",
     "title": "Sr. Frontend Engineer - Oranj Financial Advisor Tools 2016-2018",
     "year": "2016–2018",
+    "start": "2016-11",
+    "end": "2018-06",
+    "skills": ["AngularJS", "Angular", "TypeScript", "SaaS"],
     "employer": { "name": "Oranj" },
     "description": "AngularJS and Angular. Worked on the main SAAS product engineering team from 2016 - 2018.",
     "images": [
@@ -253,6 +274,7 @@
     "slug": "botmap-sitemap-generator",
     "title": "Botmap.io Sitemap Generator 2018",
     "year": "2018",
+    "skills": ["Web crawling", "SEO"],
     "description": "Botmap was a tool built for developers to help generate sitemaps for single page applications. SEO can be more difficult these days due to javascript loaded content and this program helps developers crawl all the pages in their SPA site.",
     "images": [
       {
@@ -266,8 +288,14 @@
   },
   {
     "slug": "bonnaroo-website-2016",
-    "title": "Assoc. Director of Technology - Superfly - Bonnaroo Website 2016",
+    "title": "Director of Technology - Superfly - Bonnaroo Website 2016",
     "year": "2016",
+    "start": "2016-06",
+    "end": "2016-06",
+    "kind": "moment",
+    "within": "superfly",
+    "short": "Bonnaroo",
+    "skills": ["Technical direction", "DevOps", "High-traffic scaling"],
     "employer": { "name": "Superfly" },
     "description": "Directed and developed the 2016 Bonnaroo.com website and devops for high traffic and rapid scaling.",
     "images": [
@@ -282,8 +310,14 @@
   },
   {
     "slug": "outsidelands-website-2016",
-    "title": "Assoc. Director of Technology - Superfly - Outside Lands Website 2016",
+    "title": "Director of Technology - Superfly - Outside Lands Website 2016",
     "year": "2016",
+    "start": "2016-08",
+    "end": "2016-08",
+    "kind": "moment",
+    "within": "superfly",
+    "short": "Outside Lands",
+    "skills": ["Technical direction", "DevOps", "High-traffic scaling"],
     "employer": { "name": "Superfly" },
     "description": "Directed and developed the OutsideLands.com website and devops for high traffic and rapid scaling.",
     "images": [
@@ -300,6 +334,9 @@
     "slug": "label-insight",
     "title": "Sr. Frontend Engineer - Label Insight 2015",
     "year": "2015",
+    "start": "2015-02",
+    "end": "2015-09",
+    "skills": ["AngularJS", "JavaScript", "Node.js", "jQuery", "LESS", "Grunt", "Gulp", "Bower"],
     "employer": { "name": "Label Insight" },
     "description": "As the sole sr. frontend engineer at Label Insight, a Big Data startup, I was responsible for the development of our main product, using Angular js. Other technologies used Node + npm, Grunt, Gulp, Bower, LESS, jQuery, and more.",
     "images": [
@@ -316,8 +353,11 @@
     "slug": "barchart",
     "title": "Full Stack Engineer - Barchart.com - Commodity Grain Elevator Tools 2014 -2015",
     "year": "2014–2015",
+    "start": "2014-01",
+    "end": "2015-02",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "Laravel", "JavaScript", "jQuery", "jQuery UI", "Cassandra"],
     "employer": { "name": "Barchart" },
-    "description": "Stack: LAMP, Laravel",
+    "description": "Stack: LAMP, Laravel, JavaScript, jQuery, jQuery UI, Cassandra",
     "images": [
       {
         "src": "/images/projects/barchart/01.jpg",
@@ -330,23 +370,37 @@
   },
   {
     "slug": "goreturnme",
-    "title": "Founder GoReturnMe - 1st Place Redeye Big Idea Awards 2014",
-    "year": "2014",
-    "description": "GoReturnMe.com was an automated asset tracking platform where users offered rewards for returning lost items using barcode technology. We took 1st place at RedEye Big Idea Awards in 2014.",
+    "title": "Founder of GoReturnMe.com 2014-2015",
+    "year": "2014–2015",
+    "start": "2014-08",
+    "end": "2015-04",
+    "skills": ["Entrepreneurship", "Product"],
+    "description": "GoReturnMe.com was a cloud-based, reward-driven lost & found: an automated asset tracking platform where users tagged their things and offered rewards for returning lost items using barcode technology. It took 1st place at the RedEye Big Idea Awards in 2014 and went to Kickstarter in 2015.",
     "images": [
       {
         "src": "/images/projects/goreturnme/01.jpg",
-        "alt": "Founder GoReturnMe - 1st Place Redeye Big Idea Awards 2014",
+        "alt": "GoReturnMe.com",
         "width": 800,
         "height": 600
       }
     ],
-    "links": []
+    "videos": [
+      {
+        "src": "/videos/goreturnme-kickstarter.mp4",
+        "poster": "/images/projects/goreturnme/video-poster.jpg",
+        "title": "GoReturnMe Kickstarter campaign video",
+        "start": 120,
+        "width": 640,
+        "height": 360
+      }
+    ],
+    "links": [{ "label": "Kickstarter campaign", "url": "https://www.kickstarter.com/projects/goreturnme/goreturnme-cloud-based-reward-driven-lost-and-foun" }]
   },
   {
     "slug": "tatanka-php-framework",
     "title": "Creator of Tatanka PHP Framework 2013",
     "year": "2013",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "JavaScript", "Framework design", "Open source"],
     "description": "Tatanka is an open source, relatively small, website/application framework for the LAMP stack. Its purpose is to provide the basic structure of a website, application, or api plus some basic functionality in order to allow developers to rapidly build in the lamp stack.",
     "images": [
       {
@@ -365,8 +419,11 @@
   },
   {
     "slug": "music-dealers",
-    "title": "Full Stack Engineer - MusicDealers.com - Connecting Bands & Brands 2011 - 2014",
+    "title": "Sr. Full Stack Engineer - MusicDealers.com - Connecting Bands & Brands 2011 - 2014",
     "year": "2011–2014",
+    "start": "2011-12",
+    "end": "2014-01",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "Drupal", "JavaScript", "jQuery"],
     "employer": { "name": "Music Dealers" },
     "description": "Stack: LAMP & Drupal Framework",
     "images": [
@@ -383,6 +440,9 @@
     "slug": "lightology",
     "title": "Full Stack Engineer - Lightology 2011",
     "year": "2011",
+    "start": "2011-01",
+    "end": "2011-12",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "eCommerce"],
     "employer": { "name": "Lightology", "url": "https://www.lightology.com/" },
     "description": "Design and developed a data management tool which improved the speed and efficiency of the DB admins. Participated in the planning and rebuild of the updated Lightology.com eCommerce site. Developed user friendly web apps that streamline lighting design and configuration of modern lighting product systems.\n\nStack: LAMP Website: Lightology.com",
     "images": [
@@ -402,8 +462,11 @@
   },
   {
     "slug": "etecc",
-    "title": "Full Stack Engineer - eTecc 2009 -2010",
-    "year": "2009–2010",
+    "title": "Full Stack Engineer - eTecc 2009 - 2011",
+    "year": "2009–2011",
+    "start": "2009-09",
+    "end": "2011-01",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "Database design", "CMS development"],
     "employer": { "name": "eTecc", "url": "https://www.etecc.com/" },
     "description": "As the Sr. full stack engineer primary responsibilities included database design and php development for a wide range of online applications and websites, such as Chicago’s own HallsRental.com. I also participated in development eTeccʼs proprietary CMS, juicyCMS.\n\nStack: LAMP Link: Website",
     "images": [
@@ -429,6 +492,8 @@
     "slug": "melba-toast-for-everyday-health",
     "title": "Agency Consulting - Toast For Everyday Health 2009",
     "year": "2009",
+    "kind": "consulting",
+    "skills": ["Campaign sites", "Infrastructure"],
     "description": "Agency consulting for Old London’s Melba Toast, “Toast for Everyday Health“ marketing campaign in 2009. Developed website and infrastructure.",
     "images": [
       {
@@ -444,6 +509,8 @@
     "slug": "philips-internal-desktop-tool",
     "title": "Agency Consulting - Philips Desktop Tool 2009",
     "year": "2009",
+    "kind": "consulting",
+    "skills": ["API design", "Desktop apps"],
     "description": "Agency consulting for Philips. Developed an internal tool (API & Frontend Desktop App) for company wide notifications and communications directly in the desktop and system tray.",
     "images": [
       {
@@ -459,6 +526,8 @@
     "slug": "hp-moms-for-simplicity",
     "title": "Agency Consulting - HP Moms for Simplicity 2009",
     "year": "2009",
+    "kind": "consulting",
+    "skills": ["Campaign sites", "Infrastructure"],
     "description": "Agency consulting for HP. Developed website and infrastructure for the “Moms for Simplicity“ campaign featuring Darra Torres.",
     "images": [
       {
@@ -472,8 +541,11 @@
   },
   {
     "slug": "warwick-publishing",
-    "title": "Full Stack Engineer - Warwick Publishing/Studio Style 2007 - 2009",
+    "title": "Sr. ASP.NET Engineer - Warwick Publishing/Studio Style 2007 - 2009",
     "year": "2007–2009",
+    "start": "2007-06",
+    "end": "2009-09",
+    "skills": ["Classic ASP", "ASP.NET", "VBScript", "SQL", "eCommerce"],
     "employer": { "name": "Warwick Publishing", "url": "https://www.warwickpublishing.com/" },
     "description": "For Warwick Publishing and Studio Style I planned, developed, and maintained an eCommerce platform, which I used to rapidly rebuild all of the companyʼs eCommerce websites. Warwick-Publishing.com, StudioStyle.com, and more... This platform is still in use today.\n\nStack: ASP.net Link: WarwickPublishing.com Link: StudioStyle.com",
     "images": [
@@ -499,6 +571,7 @@
     "slug": "etw",
     "title": "Full Stack Engineer - Experience The Web 2006 - 2007",
     "year": "2006–2007",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "CSS", "JavaScript", "AJAX"],
     "employer": { "name": "Experience The Web" },
     "description": "My first full-time role as a professional engineer. Rapidly developed custom web applications and dynamic websites for our clients. Stack: LAMP",
     "images": [
@@ -515,6 +588,7 @@
     "slug": "fox-valley-values",
     "title": "Fox Valley Values - 2005",
     "year": "2005",
+    "skills": ["PHP", "MySQL", "Apache", "Linux", "HTML"],
     "description": "Fox Valley Values was the first dynamic web site/application I built as a test project during my coding education for my local community. It had auctions, listings, marketplace, and other functionality. Built on the LAMP stack.\n\nWebsite: n/a",
     "images": [
       {

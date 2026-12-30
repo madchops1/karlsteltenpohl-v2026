@@ -12,7 +12,11 @@
   },
   "license": "MIT",
   "dependencies": {
-    "three": "^0.185.1"
+    "lucide": "^1.91.0",
+    "simple-icons": "^16.40.0",
+    "three": "^0.185.1",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
     "node-html-parser": "^9.0.0",

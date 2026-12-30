@@ -315,6 +315,47 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 .nav-back { display: inline-block; margin-top: 0.5rem; }
 
+/* ---- timeline listing (text output of `timeline`; the 3D view's own styles
+   are in timeline.css, loaded with it) ---- */
+.tml-launch {
+  font: inherit;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  padding: 0.2rem 1ch;
+  margin: 0.25rem 0 0.9rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.tml-launch:hover { box-shadow: 0 0 14px rgba(51, 255, 51, 0.6); }
+.tml-list { list-style: none; }
+.tml-item {
+  display: grid;
+  grid-template-columns: 13ch 9ch 1fr;
+  column-gap: 2ch;
+  align-items: baseline;
+  padding: 1px 0;
+}
+.tml-item .tml-when { color: var(--dim); white-space: nowrap; }
+.tml-item .tml-kind { color: var(--accent); }
+.tml-item.tml-role .tml-kind { color: var(--amber); }
+.tml-item.tml-moment .tml-kind { color: #6fe9ff; }
+.tml-item.tml-summit .tml-kind { color: #e8f0ff; }
+.tml-item.tml-life .tml-kind { color: #ff8a5c; }
+.tml-item.tml-consulting .tml-kind { color: #ff6ad5; }
+.tml-item.tml-education .tml-kind { color: #b79bff; }
+.tml-item.tml-within .tml-what::before { content: '↳ '; color: #6fe9ff; }
+.tml-item .tml-note { grid-column: 3; color: var(--dim); font-size: 0.9em; max-width: 72ch; }
+.tml-item .tml-skills { grid-column: 3; color: var(--dim); font-size: 0.85em; max-width: 72ch; }
+@media (max-width: 720px) {
+  .tml-item {
+    grid-template-columns: auto 1fr;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed rgba(90, 138, 90, 0.35);
+  }
+  .tml-item .tml-what, .tml-item .tml-note, .tml-item .tml-skills { grid-column: 1 / -1; }
+}
+
 /* ---- image frames ---- */
 .frame {
   border: 1px solid var(--dim);
@@ -334,6 +375,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 }
 .frame .img-wrap { position: relative; }
 .frame img { display: block; width: 100%; height: auto; }
+.frame video { display: block; width: 100%; height: auto; background: #000; }
 .frame canvas.glitch-canvas {
   position: absolute;
   inset: 0;

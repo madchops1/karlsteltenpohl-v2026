@@ -1,9 +1,13 @@
 import projects from './data/projects.json'
+import moments from './data/timeline.json'
+import homes from './data/places.json'
+import { buildTimeline, buildPlaces } from './timeline-data.js'
 import {
   el,
   renderHome,
   renderLs,
   renderProject,
+  renderTimeline,
   renderAbout,
   renderContact,
   renderHelp,
@@ -22,6 +26,33 @@ export function applyCrtPreference() {
     (localStorage.getItem(CRT_KEY) === null &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   document.documentElement.classList.toggle('crt-off', off)
+}
+
+const timelineEntries = buildTimeline(projects, moments)
+const timelinePlaces = buildPlaces(homes)
+
+// The 3D timeline (three + the scene) is its own chunk, fetched on first use.
+let timelineView = null
+export async function launchTimeline(opts) {
+  if (!hasWebGL()) return false
+  timelineView ??= await import('./timeline.js')
+  document.activeElement?.blur?.()
+  return timelineView.openTimeline(timelineEntries, { ...opts, places: timelinePlaces })
+}
+export function closeTimeline() {
+  if (timelineView) timelineView.closeTimeline()
+}
+let webgl = null
+function hasWebGL() {
+  if (webgl === null) {
+    try {
+      const c = document.createElement('canvas')
+      webgl = !!(c.getContext('webgl2') || c.getContext('webgl'))
+    } catch {
+      webgl = false
+    }
+  }
+  return webgl
 }
 
 export function registerCommands(term) {
@@ -64,6 +95,31 @@ export function registerCommands(term) {
         typewrite(node, { onFrame: (f) => glitchReveal(f) })
         term.print(node)
         term.scrollToNode(node)
+        return null
+      },
+      noAutoScroll: true,
+    },
+    {
+      name: 'timeline',
+      aliases: ['story', 'tl'],
+      usage: 'timeline',
+      desc: 'the whole story, building itself in 3D',
+      run: (args, ctx) => {
+        if (ctx.push) push('/timeline', 'Timeline')
+        else document.title = 'Timeline — Karl Steltenpohl'
+        const listOnly = (args[0] || '').toLowerCase() === 'list'
+        const launch = async () => {
+          if (!(await launchTimeline())) {
+            term.print(renderHint('timeline: 3D needs WebGL, which this browser is not offering — the list above is the whole story.'))
+            term.scrollToPrompt()
+          }
+        }
+        const node = renderTimeline(timelineEntries, hasWebGL() ? launch : null)
+        typewrite(node)
+        term.print(node)
+        term.scrollToNode(node)
+        // straight into the 3D view, unless effects are off or only the list was asked for
+        if (!listOnly && effectsEnabled()) launch()
         return null
       },
       noAutoScroll: true,

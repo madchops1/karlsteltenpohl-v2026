@@ -61,6 +61,22 @@ export function renderFrame(img, label, { eager = false } = {}) {
   return figure
 }
 
+// a project's "videos": [{ src, poster, title, width, height, start (seconds in) }] — framed like an
+// image, but the wrapper is not .img-wrap, so the glitch reveal leaves it alone
+export function renderVideoFrame(v, label) {
+  const figure = el('figure', { class: 'frame frame-video' })
+  figure.append(el('span', { class: 'frame-label', 'aria-hidden': 'true', text: label }))
+  const attrs = { src: withBase(v.src) + (v.start ? `#t=${v.start}` : ''), controls: '', preload: 'none', playsinline: '', 'aria-label': v.title }
+  if (v.poster) attrs.poster = withBase(v.poster)
+  if (v.width && v.height) {
+    attrs.width = v.width
+    attrs.height = v.height
+  }
+  figure.append(el('span', { class: 'vid-wrap' }, [el('video', attrs)]))
+  if (v.title) figure.append(el('figcaption', { text: v.title }))
+  return figure
+}
+
 export function renderProject(p) {
   const article = el('article', { class: 'project' })
   article.append(el('h2', { text: p.title }))
@@ -74,6 +90,11 @@ export function renderProject(p) {
     desc.append(el('p', { text: para }))
   }
   article.append(desc)
+
+  const videos = p.videos || []
+  videos.forEach((v, i) => {
+    article.append(renderVideoFrame(v, `vid: ${String(i + 1).padStart(2, '0')} / ${videos.length}`))
+  })
 
   p.images.forEach((img, i) => {
     article.append(
@@ -112,6 +133,38 @@ export function renderHome(projects) {
   frag.append(hint)
   frag.append(renderLs(projects))
   return frag
+}
+
+// Text form of the timeline: what the terminal prints, what crawlers and
+// no-WebGL visitors get. `onLaunch` opens the 3D view (omitted → no button).
+export function renderTimeline(entries, onLaunch) {
+  const article = el('article', { class: 'project timeline' })
+  article.append(el('h2', { text: 'Timeline' }))
+  const first = entries[0].label.match(/\d{4}/)?.[0] ?? ''
+  article.append(el('div', { class: 'meta', text: `${first} → present · ${entries.length} entries · ~/timeline` }))
+  if (onLaunch) {
+    const btn = el('button', { class: 'tml-launch', type: 'button', text: '▶ watch it build in 3D' })
+    btn.addEventListener('click', onLaunch)
+    article.append(btn)
+  }
+  const ol = el('ol', { class: 'tml-list' })
+  for (const e of entries) {
+    // a moment within a role is listed under it, marked as part of it
+    const li = el('li', { class: `tml-item tml-${e.kind}${e.within ? ' tml-within' : ''}` })
+    li.append(
+      el('span', { class: 'tml-when', text: e.label }),
+      el('span', { class: 'tml-kind', text: `[${e.kind}]` }),
+      e.slug
+        ? el('a', { class: 'tml-what', href: withBase(`/projects/${e.slug}`), text: e.title })
+        : el('span', { class: 'tml-what', text: e.title })
+    )
+    if (!e.slug && e.description) li.append(el('span', { class: 'tml-note', text: e.description }))
+    if (e.skills.length) li.append(el('span', { class: 'tml-skills', text: e.skills.join(' · ') }))
+    ol.append(li)
+  }
+  article.append(ol)
+  article.append(el('a', { class: 'nav-back', href: withBase('/'), text: '[← back to all projects]' }))
+  return article
 }
 
 export function renderAbout(projects) {
