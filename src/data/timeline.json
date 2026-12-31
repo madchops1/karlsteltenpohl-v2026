@@ -296,7 +296,8 @@
   },
   {
     "id": "desire-expert-matching",
-    "date": "2025",
+    "date": "2025-06",
+    "label": "2025",
     "within": "the-desire-company",
     "short": "Expert matching algorithm",
     "title": "Built the expert–product matching algorithm",
@@ -335,7 +336,8 @@
   },
   {
     "id": "desire-pdp",
-    "date": "2026",
+    "date": "2026-03",
+    "label": "2026",
     "within": "the-desire-company",
     "short": "PDP analysis scorer",
     "title": "Built a PDP analysis scorer",
@@ -343,7 +345,8 @@
   },
   {
     "id": "desire-consumer-voice",
-    "date": "2026",
+    "date": "2026-05",
+    "label": "2026",
     "within": "the-desire-company",
     "short": "Consumer Voice analysis",
     "title": "Built a Consumer Voice analysis tool",
@@ -351,7 +354,8 @@
   },
   {
     "id": "desire-ai-presence",
-    "date": "2026",
+    "date": "2026-08",
+    "label": "2026",
     "within": "the-desire-company",
     "short": "AI Presence analysis",
     "title": "Built AI Presence analysis",
@@ -360,8 +364,7 @@
   {
     "id": "desire-own-models",
     "date": "2026-11",
-    "end": "present",
-    "label": "late 2026–present",
+    "label": "late 2026",
     "within": "the-desire-company",
     "short": "Our own prediction models",
     "title": "Began building our own models for recommendation, ROAS and campaign prediction",
