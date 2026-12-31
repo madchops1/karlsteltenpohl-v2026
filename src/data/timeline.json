@@ -306,7 +306,7 @@
       "Algorithm design",
       "Applied math"
     ],
-    "description": "Designed and built the algorithm that ranks every expert against every product: banded affinity scoring. Category affinity sets a hard ranking band, and attribute alignment times relevance-weighted experience orders experts within it, so every score can be explained in plain language. Written up in a whitepaper.",
+    "description": "Designed and built the algorithm that ranks every expert against every product: banded affinity scoring. Category affinity sets a hard ranking band, and attribute alignment times relevance-weighted experience orders experts within it, so every score can be explained in plain language.",
     "images": [
       {
         "src": "/images/timeline/desire-expert-matching/01.jpg",
@@ -325,12 +325,6 @@
         "alt": "The matching score equation",
         "width": 1600,
         "height": 900
-      }
-    ],
-    "links": [
-      {
-        "label": "Whitepaper: Matching People to Products (PDF)",
-        "url": "/papers/matching-people-to-products.pdf"
       }
     ]
   },

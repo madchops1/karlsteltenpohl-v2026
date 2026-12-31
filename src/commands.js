@@ -154,8 +154,15 @@ export function registerCommands(term) {
       run: (args, ctx) => {
         if (ctx.push) push('/', null)
         document.title = SITE_TITLE
-        return renderHome(timelineEntries)
+        // long: type it in place from the top, instead of the screen chasing
+        // the bottom while it types
+        const node = renderHome(timelineEntries)
+        typewrite(node)
+        term.print(node)
+        term.scrollToNode(node)
+        return null
       },
+      noAutoScroll: true,
     },
     {
       name: 'clear',
