@@ -177,6 +177,8 @@
     "short": "HRB · High Risk Behavior",
     "title": "HRB — High Risk Behavior",
     "description": "High Risk Behavior, HRB for short: my band through all four years of high school.",
+    "spotify": { "src": "https://open.spotify.com/embed/artist/2Lh8UKx20VCcska6Msf0D9", "title": "High Risk Behavior on Spotify" },
+    "links": [{ "label": "High Risk Behavior on Spotify", "url": "https://open.spotify.com/artist/2Lh8UKx20VCcska6Msf0D9" }],
     "badge": { "name": "Drumset", "icon": "Drumset" }
   },
   {
@@ -291,6 +293,83 @@
     "end": "2019",
     "title": "Engineering Consultant - Topiary Communications",
     "description": "Engineering consulting through Topiary Communications LLC, Chicago."
+  },
+  {
+    "id": "desire-expert-matching",
+    "date": "2025",
+    "within": "the-desire-company",
+    "short": "Expert matching algorithm",
+    "title": "Built the expert–product matching algorithm",
+    "skills": [
+      "Recommender systems",
+      "Algorithm design",
+      "Applied math"
+    ],
+    "description": "Designed and built the algorithm that ranks every expert against every product: banded affinity scoring. Category affinity sets a hard ranking band, and attribute alignment times relevance-weighted experience orders experts within it, so every score can be explained in plain language. Written up in a whitepaper.",
+    "images": [
+      {
+        "src": "/images/timeline/desire-expert-matching/01.jpg",
+        "alt": "Matching people to products: banded affinity scoring",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "/images/timeline/desire-expert-matching/02.jpg",
+        "alt": "The calculus of matching",
+        "width": 1600,
+        "height": 900
+      },
+      {
+        "src": "/images/timeline/desire-expert-matching/03.jpg",
+        "alt": "The matching score equation",
+        "width": 1600,
+        "height": 900
+      }
+    ],
+    "links": [
+      {
+        "label": "Whitepaper: Matching People to Products (PDF)",
+        "url": "/papers/matching-people-to-products.pdf"
+      }
+    ]
+  },
+  {
+    "id": "desire-pdp",
+    "date": "2026",
+    "within": "the-desire-company",
+    "short": "PDP analysis scorer",
+    "title": "Built a PDP analysis scorer",
+    "description": "Built The Desire Company's own scorer for analyzing product detail pages (PDPs)."
+  },
+  {
+    "id": "desire-consumer-voice",
+    "date": "2026",
+    "within": "the-desire-company",
+    "short": "Consumer Voice analysis",
+    "title": "Built a Consumer Voice analysis tool",
+    "description": "Built The Desire Company's own Consumer Voice analysis tool."
+  },
+  {
+    "id": "desire-ai-presence",
+    "date": "2026",
+    "within": "the-desire-company",
+    "short": "AI Presence analysis",
+    "title": "Built AI Presence analysis",
+    "description": "Built AI Presence analysis at The Desire Company."
+  },
+  {
+    "id": "desire-own-models",
+    "date": "2026-11",
+    "end": "present",
+    "label": "late 2026–present",
+    "within": "the-desire-company",
+    "short": "Our own prediction models",
+    "title": "Began building our own models for recommendation, ROAS and campaign prediction",
+    "skills": [
+      "Machine learning",
+      "Recommender systems"
+    ],
+    "description": "Began work on The Desire Company's own models for recommendations, return on ad spend (ROAS) and campaign predictions, continuing into 2027."
   },
   {
     "id": "desire-director-of-engineering",

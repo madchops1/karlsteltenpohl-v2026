@@ -10,14 +10,170 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/src/styles/terminal.css" />
   <link rel="stylesheet" href="/src/styles/crt.css" />
+  <style>
+    /* Boot screen: inline so it paints before any bundle arrives. Only shown
+       when the inline script below opts in (JS on, effects on): no-JS readers,
+       `crt off` and reduced motion get the page straight away. */
+    #boot { display: none; }
+    html.booting #boot {
+      position: fixed; inset: 0; z-index: 3000;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+      font: 13px/1.5 'JetBrains Mono', ui-monospace, Menlo, monospace; color: #c8ffc8;
+      perspective: 900px;
+    }
+    #boot .boot-bg { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 45%, #0d1a0e, #040604 70%); transition: opacity .7s ease .1s; }
+    #boot .boot-bg::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); }
+    html.booting #qr-badge { visibility: hidden; }
+    .boot-stage { position: relative; width: 170px; height: 170px; transform-style: preserve-3d; will-change: transform; }
+    .boot-badge { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .boot-face, .boot-slab { position: absolute; inset: 0; border-radius: 3px; backface-visibility: hidden; }
+    .boot-front { padding: 7px; background: #0a120a; border: 1px solid #5a8a5a; box-shadow: 0 0 30px rgba(51,255,51,.35); overflow: hidden; }
+    .boot-front img { display: block; width: 100%; height: 100%; image-rendering: pixelated; background: #fff;
+      filter: grayscale(1) sepia(1) saturate(3.5) hue-rotate(62deg) brightness(1.05); }
+    .boot-front::after { content: ''; position: absolute; inset: -40%; background: linear-gradient(105deg, transparent 42%, rgba(220,255,220,.55) 50%, transparent 58%);
+      animation: boot-sheen 2.4s ease-in-out infinite; }
+    .boot-slab { background: #143a17; border: 1px solid #2f6b39; backface-visibility: visible; transform: translateZ(calc(var(--i) * -1.7px)); }
+    .boot-back { transform: rotateY(180deg) translateZ(17px); display: grid; place-items: center; background: #0a120a; border: 1px solid #33ff33;
+      color: #33ff33; font-weight: 700; font-size: 54px; letter-spacing: -.04em; text-shadow: 0 0 14px #33ff33; box-shadow: inset 0 0 30px rgba(51,255,51,.25); }
+    .boot-back small { position: absolute; bottom: 12px; font-size: 9px; letter-spacing: .3em; text-shadow: none; color: #5a8a5a; }
+    .boot-shadow { position: absolute; left: 10%; right: 10%; bottom: -46px; height: 16px; border-radius: 50%; background: radial-gradient(closest-side, rgba(51,255,51,.28), transparent); }
+    .boot-log { position: relative; width: min(420px, 86vw); height: 9em; margin: 0; white-space: pre; overflow: hidden; color: #5a8a5a; font: inherit; }
+    .boot-log b { color: #33ff33; font-weight: 400; }
+    .boot-bar { position: relative; width: min(420px, 86vw); white-space: pre; color: #33ff33; text-shadow: 0 0 8px rgba(51,255,51,.5); }
+    .boot-log, .boot-bar { transition: opacity .25s ease, transform .25s ease; }
+    #boot.boot-out .boot-bg { opacity: 0; }
+    #boot.boot-out .boot-log, #boot.boot-out .boot-bar { opacity: 0; transform: translateY(8px); }
+    #boot.boot-out .boot-front::after, #boot.boot-out .boot-shadow { display: none; }
+    html.boot-landing #term-window { animation: boot-term-on .45s cubic-bezier(.2,.8,.3,1) both; }
+    @keyframes boot-sheen { 0%, 45% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+    @keyframes boot-term-on {
+      0% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(2.4); }
+      40% { clip-path: inset(49.6% 0 49.6% 0); filter: brightness(2.4); }
+      100% { clip-path: inset(0 0 0 0); filter: none; }
+    }
+    @media (max-width: 640px) { .boot-stage { width: 130px; height: 130px; } }
+  </style>
 </head>
 <body>
+  <div id="boot" aria-hidden="true">
+    <div class="boot-bg"></div>
+    <div class="boot-stage">
+      <div class="boot-badge">
+        <i class="boot-slab" style="--i:9"></i><i class="boot-slab" style="--i:8"></i><i class="boot-slab" style="--i:7"></i>
+        <i class="boot-slab" style="--i:6"></i><i class="boot-slab" style="--i:5"></i><i class="boot-slab" style="--i:4"></i>
+        <i class="boot-slab" style="--i:3"></i><i class="boot-slab" style="--i:2"></i><i class="boot-slab" style="--i:1"></i>
+        <div class="boot-face boot-back">KS<small>EST.2006</small></div>
+        <div class="boot-face boot-front"><img src="/images/qr.png" alt="" width="360" height="360" /></div>
+      </div>
+      <div class="boot-shadow"></div>
+    </div>
+    <pre class="boot-log"></pre>
+    <div class="boot-bar"></div>
+  </div>
+  <script>
+    // Boot screen driver (see the #boot styles in <head>). The QR portrait spins as a
+    // 3D badge while a BIOS-style log ticks through real load steps: fonts, the QR
+    // image, main.js (which calls window.__bootReady), and window load (capped).
+    // Once those are in, the badge squares up and flies into its masthead slot as
+    // the terminal powers on; __bootReady's promise resolves so the banner types.
+    (function () {
+      var d = document.documentElement
+      try {
+        var pref = localStorage.getItem('crt-off')
+        if (pref === '1' || (pref === null && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
+      } catch (e) {}
+      var root = document.getElementById('boot')
+      d.classList.add('booting')
+      var seen = false
+      try { seen = sessionStorage.getItem('ks-booted') === '1'; sessionStorage.setItem('ks-booted', '1') } catch (e) {}
+      var MIN = seen ? 500 : 1500, MAX = 6000, t0 = performance.now()
+      var stage = root.querySelector('.boot-stage'), badge = root.querySelector('.boot-badge')
+      var logEl = root.querySelector('.boot-log'), barEl = root.querySelector('.boot-bar')
+      var lines = ['<b>KS-BIOS v26.12</b>  karlsteltenpohl.com', '> tty0 ........................ <b>ok</b>']
+      var done = {}, need = ['fonts', 'qr', 'main', 'load'], pct = 0, exiting = false, resolveBoot
+      var bootP = new Promise(function (r) { resolveBoot = r })
+      var LABEL = {
+        fonts: '> font jetbrains-mono ......... ',
+        qr: '> decode qr.png ............... ',
+        main: '> link main.js ................ ',
+        load: '> mount assets ................ ',
+      }
+      function step(k) {
+        if (done[k]) return
+        done[k] = 1
+        lines.push(LABEL[k] + '<b>ok</b>')
+        logEl.innerHTML = lines.slice(-6).join('\n')
+      }
+      window.__bootReady = function () { step('main'); return bootP }
+      logEl.innerHTML = lines.join('\n')
+      if (document.fonts && document.fonts.load) document.fonts.load('400 13px "JetBrains Mono"').then(function () { step('fonts') }, function () { step('fonts') })
+      else step('fonts')
+      var qr = root.querySelector('img')
+      ;(qr.decode ? qr.decode() : Promise.resolve()).then(function () { step('qr') }, function () { step('qr') })
+      addEventListener('load', function () { step('load') })
+      setTimeout(function () { step('load') }, 2600) // don't wait on every timeline image
+      setTimeout(function () { need.forEach(step) }, MAX)
+
+      var KANA = 'ｱｶｻﾀﾅﾊﾏﾔﾗﾜ電脳01'
+      var angle = 0, settle = null, last = t0
+      function frame(now) {
+        var dt = Math.min(50, now - last); last = now
+        var got = need.filter(function (k) { return done[k] }).length
+        var goal = exiting ? 100 : 6 + got * 23
+        pct += (goal - pct) * Math.min(1, dt / 160)
+        var cells = 28, full = Math.round((pct / 100) * cells)
+        var bar = ''
+        for (var i = 0; i < cells; i++) bar += i < full ? '█' : i === full ? KANA[(Math.random() * KANA.length) | 0] : '░'
+        barEl.textContent = '[' + bar + '] ' + ('  ' + Math.round(pct)).slice(-3) + '%'
+        // coin spin: fast through the edge, lingering face-on; squares up on exit
+        if (settle === null) {
+          angle += dt * (0.12 + 0.3 * Math.pow(Math.abs(Math.sin((angle * Math.PI) / 180)), 0.6))
+          if (exiting) settle = Math.ceil((angle + 90) / 360) * 360
+        } else {
+          angle += (settle - angle) * Math.min(1, dt / 90)
+        }
+        var bob = settle === null ? Math.sin(now / 520) * 6 : 0
+        badge.style.transform = 'translateY(' + bob + 'px) rotateX(' + (settle === null ? 12 : 0) + 'deg) rotateY(' + angle + 'deg)'
+        if (!exiting && got === need.length && now - t0 >= MIN) exit()
+        if (settle !== null && Math.abs(settle - angle) < 0.6) return fly()
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+
+      function exit() {
+        exiting = true
+        lines.push('> boot ~/portfolio ............ <b>▌</b>')
+        logEl.innerHTML = lines.slice(-6).join('\n')
+      }
+      function fly() {
+        badge.style.transform = 'none'
+        var to = document.getElementById('qr-badge')
+        var r = to && to.getBoundingClientRect()
+        var b = stage.getBoundingClientRect()
+        root.classList.add('boot-out')
+        d.classList.add('boot-landing')
+        resolveBoot()
+        var end = function () {
+          d.classList.remove('booting')
+          root.remove()
+          setTimeout(function () { d.classList.remove('boot-landing') }, 500)
+        }
+        if (!r || !r.width) { root.style.transition = 'opacity .4s'; root.style.opacity = '0'; return setTimeout(end, 420) }
+        var dx = r.left + r.width / 2 - (b.left + b.width / 2)
+        var dy = r.top + r.height / 2 - (b.top + b.height / 2)
+        stage.style.transition = 'transform .8s cubic-bezier(.75,0,.2,1)'
+        stage.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + r.width / b.width + ')'
+        stage.addEventListener('transitionend', end, { once: true })
+        setTimeout(end, 1100)
+      }
+    })()
+  </script>
   <div id="bg" aria-hidden="true"></div>
   <a class="skip" href="#prompt-input">skip to prompt</a>
   <div id="term-window">
-    <div id="term-titlebar" aria-hidden="true">
-      <span class="tl-dots"><i class="tl-close"></i><i class="tl-min"></i><i class="tl-max"></i></span>
-      <span class="tl-title">guest@karlsteltenpohl.com — zsh — 80×24</span>
+    <div id="term-titlebar">
+      <span class="tl-dots" aria-hidden="true"><i class="tl-close"></i><i class="tl-min"></i><i class="tl-max"></i></span>
+      <span class="tl-title" aria-hidden="true">guest@karlsteltenpohl.com — zsh — 80×24</span>
     </div>
     <div id="term-scroll">
       <div id="terminal">

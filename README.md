@@ -10,8 +10,12 @@ or just click — every project from the previous site lives at the same
   [three](https://threejs.org) for the WebGL glitch reveal when media opens
   (lazy-loaded, skipped under `prefers-reduced-motion` / no WebGL / no JS).
 - The masthead banner is a live 3D ASCII render (`src/banner3d.js`): the block
-  letters are rebuilt as voxels, rendered offscreen, and drawn back into a `<pre>`
-  as glyphs every frame. The static banner stays underneath as the fallback.
+  letters are rebuilt as voxels, rendered offscreen, and drawn back
+  as shaded glyphs on a canvas every frame. The static banner stays as the fallback.
+- Boot screen (inline in `index.html`, so it paints before any bundle): the QR
+  portrait spins as a 3D CSS badge over a BIOS-style log driven by real load
+  steps, then flies into its masthead slot while the 3D logo decodes in. Skipped
+  without JS, under `crt off` and reduced motion.
 - Build-time prerender: `scripts/prerender.mjs` stamps a real static HTML page
   per project (full content, per-page meta/OG, sitemap), and `scripts/verify.mjs`
   fails the build unless all 26 projects are present and complete.
@@ -39,11 +43,19 @@ infographic that builds left to right as you move through the years
 (`src/timeline.js`, its own lazy chunk) over a plain text list that
 is also the prerendered page, newest first, with everything before
 `STORY_START` (Columbia College, 2003, in `src/timeline-data.js`) folded
-into one line; the 3D view fast-forwards to that entry and plays on from it
-(the `timeline` command prints the list again; the old
-`/timeline` URL loads home). The 3D view opens as a second window in the
-corner once the page is idle and plays through on its own; a click (or Enter) expands it to the
-full screen, and Esc or `[▭ window]` shrinks it back. The red dot closes it.
+into one line (the `timeline` command prints the list again; the old
+`/timeline` URL loads home). The 3D view is the site's background
+(`src/backdrop.js`): once the page is idle it builds up to now behind the
+terminal, then loops back to that entry and plays on from it. The titlebar's
+tabs switch the background between it and Minesweeper (remembered); a click on
+it, or on the active `timeline ⤢` tab, expands it to the full screen, and Esc or
+`[× close]` puts it back.
+
+One focus ties the terminal, the timeline and the side window together
+(`src/focus.js`): the list entry you scroll to or point at, or the project you
+open, is where the timeline behind glides to and holds, and the side window
+(`src/media.js`) shows its media and what it was. With nothing held in the
+terminal, the window follows the timeline as it plays by itself.
 Entries come from two places, merged by
 `src/timeline-data.js`:
 

@@ -5,7 +5,8 @@
 // sliver with its caption trailing after it when it has no end date. A moment
 // with an image carries it as a picture card standing on its block, and one
 // that belongs to a role ("within") is tied to that role's block by a line
-// across the board. A summit is a mountain. A globe in the corner turns to
+// across the board. A summit is a mountain (in the skyline's range behind the
+// board when its peak is there, see skyline.js). A globe in the corner turns to
 // wherever home was at that point, a line following each move. A playhead
 // marks "when" you are: everything to its left is built, everything to its
 // right has not happened yet — so moving through the years grows the picture,
@@ -13,7 +14,8 @@
 // line on the back wall keep score. Scroll / drag / arrow keys move through
 // time; the scrubber jumps.
 //
-// Loaded on demand (the `timeline` command), full-screen over the terminal.
+// Loaded on demand: the site's background behind the terminal, and full-screen
+// over it when you click in.
 // The entries come from src/timeline-data.js; nothing here is content.
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
@@ -24,7 +26,9 @@ import { mesh as topoMesh } from 'topojson-client'
 import landTopo from 'world-atlas/land-110m.json'
 import { withBase } from './router.js'
 import { STORY_START } from './timeline-data.js'
+import { getFocus, onFocus, setFocus } from './focus.js'
 import { drawSkillIcon, skillColor } from './skill-icons.js'
+import { createSkyline, peakInBackdrop } from './skyline.js'
 import './styles/timeline.css'
 
 const MONO = "'JetBrains Mono', ui-monospace, monospace"
@@ -51,6 +55,8 @@ const LABEL_H = 1.8 // labels lie on the blocks' top faces, where no row hides t
 const LABEL_PX = 64 // label canvas height
 const POINT_TAG_W = 34 // longest caption beside a moment with no duration
 const TAG_GAP = 0.7 // between that moment's block and its caption
+const ZOOM_OUT = 0.6 // the camera ends this much farther out once every entry is on the board
+const BAR_GAP = 0.45 // clear space before a block that starts where the last one in its row ends
 const CARD_W = 5.2 // picture card standing on a moment's block
 const CARD_H = 3.9
 const CARD_TILT = 0.5 // leaned back to face the camera
@@ -70,7 +76,7 @@ export function isTimelineOpen() {
 export function closeTimeline() {
   if (instance) instance.close()
 }
-// from the full screen back to a window (it stays open beside the terminal)
+// from the full screen back to the background (it keeps playing behind the terminal)
 export function shrinkTimeline() {
   if (instance && instance.full) instance.setFull(false)
 }
@@ -78,7 +84,7 @@ export function shrinkTimeline() {
 export async function openTimeline(entries, opts = {}) {
   if (!instance) {
     try {
-      instance = await createTimeline(entries, opts.places || [])
+      instance = await createTimeline(entries, opts.places || [], opts.offices || {})
     } catch (err) {
       console.warn('timeline: 3D view unavailable —', err)
       document.getElementById('timeline')?.remove()
@@ -112,6 +118,9 @@ function layout(source) {
   }
 
   for (const e of entries) {
+    // a peak in a skyline's range is drawn there (skyline.js): on the board it
+    // is a moment like any other
+    e.inRange = !!e.peak && peakInBackdrop(e.peak.name)
     e.x0 = X(e.start)
     const endT = e.present ? nowT : Number.isInteger(e.end) ? e.end + 1 : e.end
     e.x1 = Math.min(total, Math.max(X(endT), e.x0 + YEAR_W / 12))
@@ -143,7 +152,7 @@ function layout(source) {
   const rows = { back: [], front: [] }
   let range = null // the last summit placed: the next one may stand beside it
   for (const e of entries) {
-    if (e.peak) {
+    if (e.peak && !e.inRange) {
       // a summit is a mountain, wider than its date. One climbed soon after
       // another stands next to it in the same row, so a season reads as a range.
       const mx = (e.x0 + e.x1) / 2
@@ -172,6 +181,25 @@ function layout(source) {
     e.row = row
     const sign = front ? 1 : -1
     e.z = sign * (LANE0 + row * ROW)
+  }
+  // a block that runs into the next one in its row stops a little short, so
+  // the two read as separate blocks. Only the drawn length is trimmed: x1 (and
+  // the playhead timing built on it) keeps the real end date.
+  const lanes = new Map()
+  for (const e of entries) {
+    e.trim = 0
+    if (e.peak && !e.inRange) continue
+    const key = `${e.front}:${e.row}`
+    if (!lanes.has(key)) lanes.set(key, [])
+    lanes.get(key).push(e)
+  }
+  for (const lane of lanes.values()) {
+    lane.sort((a, b) => a.x0 - b.x0)
+    for (let i = 0; i + 1 < lane.length; i++) {
+      const e = lane[i]
+      const room = lane[i + 1].x0 - e.x1
+      if (room < BAR_GAP) e.trim = Math.min(BAR_GAP - room, (e.x1 - e.x0) * 0.5)
+    }
   }
   return { entries, first, nowT, total, X }
 }
@@ -244,7 +272,7 @@ function segments(points, color, opacity = 1) {
 }
 
 // ---------- the view ----------
-async function createTimeline(source, places) {
+async function createTimeline(source, places, offices) {
   const L = layout(source)
   const { entries, total, X } = L
   const lastYear = Math.floor(L.nowT)
@@ -258,20 +286,11 @@ async function createTimeline(source, places) {
   root.setAttribute('aria-label', '3D timeline')
   root.tabIndex = -1
   root.innerHTML = `
-    <div class="tml-titlebar">
-      <span class="tl-dots">
-        <button type="button" class="tl-close" aria-label="close timeline" title="close"></button>
-        <i class="tl-min" aria-hidden="true"></i>
-        <button type="button" class="tl-max" aria-label="expand timeline" title="expand"></button>
-      </span>
-      <span class="tl-title">~/timeline<span class="tml-hint"> — click to expand</span></span>
-    </div>
     <div class="tml-top">
       <div class="tml-brand"><span class="tml-brand-name">karl steltenpohl</span><span class="tml-dim"> // timeline</span></div>
       <div class="tml-actions">
         <button type="button" class="tml-play">[▶ play]</button>
-        <button type="button" class="tml-shrink" aria-label="back to a window">[▭ window]</button>
-        <button type="button" class="tml-close" aria-label="close timeline">[× close]</button>
+        <button type="button" class="tml-close" aria-label="back to the background">[× close]</button>
       </div>
     </div>
     <div class="tml-readout">
@@ -282,7 +301,7 @@ async function createTimeline(source, places) {
     </div>
     <div class="tml-place" aria-hidden="true" hidden></div>
     <div class="tml-tip" aria-hidden="true" hidden></div>
-    <div class="tml-help" aria-hidden="true">scroll · drag · ← → &nbsp;to move through time &nbsp;·&nbsp; esc for a window</div>
+    <div class="tml-help" aria-hidden="true">scroll · drag · ← → &nbsp;to move through time &nbsp;·&nbsp; esc to close</div>
     <aside class="tml-panel" aria-live="polite" hidden></aside>
     <div class="tml-bottom">
       <div class="tml-filters" role="group" aria-label="show"></div>
@@ -310,31 +329,87 @@ async function createTimeline(source, places) {
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 2000)
+  // the city behind the board is a scene of its own, drawn first (see skyline.js)
+  const skyline = createSkyline({
+    renderer,
+    entries,
+    places: places.map((p) => ({ ...p, x: X(p.t) })),
+    offices,
+    back: BACK,
+    mono: MONO,
+    reduceMotion,
+  })
   const composer = new EffectComposer(renderer)
-  composer.addPass(new RenderPass(scene, camera))
+  composer.addPass(new RenderPass(skyline.scene, skyline.camera))
+  const boardPass = new RenderPass(scene, camera)
+  boardPass.clear = false
+  boardPass.clearDepth = true
+  composer.addPass(boardPass)
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.6, 0.5, 0.9))
   composer.addPass(new OutputPass())
 
   // labels need the site font in the canvas, not a fallback
   await document.fonts.load(`700 44px ${MONO}`).catch(() => {})
 
-  // --- the board: year lines, row lines, axis ---
+  // --- the board: year lines, row lines, axis. It grows to fit what has been
+  // built: right with the playhead, back as rows stack up behind the axis, and
+  // forward as roles and badges fill the near lane. `edge` is where it ends now
+  // (eased toward what it has to hold); the back wall, the playhead and the
+  // skyline stand on its far edge.
   const X_MIN = -3 * YEAR_W
   const X_MAX = total + 4 * YEAR_W
-  {
-    const faint = []
-    const strong = []
-    for (let x = X_MIN; x <= X_MAX; x += YEAR_W / 4) {
-      const onYear = Math.abs(x / YEAR_W - Math.round(x / YEAR_W)) < 0.01
-      ;(onYear ? strong : faint).push(x, 0, BACK, x, 0, FRONT)
+  const EDGE_MIN = { back: -(LANE0 + ROW), front: LANE0 + ROW, right: X_MIN + 3 * YEAR_W }
+  const edge = { ...EDGE_MIN }
+  const board = (() => {
+    const lines = (cap, color) => {
+      const arr = new Float32Array(cap * 6)
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.BufferAttribute(arr, 3))
+      const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, toneMapped: false }))
+      l.frustumCulled = false
+      scene.add(l)
+      return { l, arr, cap, n: 0 }
     }
-    for (let z = BACK; z <= FRONT + 0.01; z += ROW) faint.push(X_MIN, 0, z, X_MAX, 0, z)
-    scene.add(segments(faint, new THREE.Color(0.015, 0.13, 0.03)))
-    scene.add(segments(strong, new THREE.Color(0.04, 0.34, 0.07)))
-    // the axis itself, and the back wall's base line
-    scene.add(segments([X_MIN, 0.03, 0, X_MAX, 0.03, 0], new THREE.Color('#33ff33').multiplyScalar(1.4)))
-    scene.add(segments([X_MIN, 0, BACK, X_MAX, 0, BACK], new THREE.Color(0.05, 0.4, 0.09)))
-  }
+    const faint = lines(1200, new THREE.Color(0.015, 0.13, 0.03))
+    const strong = lines(200, new THREE.Color(0.04, 0.34, 0.07))
+    const axis = lines(2, new THREE.Color('#33ff33').multiplyScalar(1.4))
+    const base = lines(2, new THREE.Color(0.05, 0.4, 0.09)) // the back wall's foot
+    const nowLine = lines(1, new THREE.Color('#ffb000').multiplyScalar(1.3))
+    nowLine.l.material.opacity = 0.8
+    const all = [faint, strong, axis, base, nowLine]
+    const seg = (b, x0, y0, z0, x1, y1, z1) => {
+      if (b.n < b.cap) b.arr.set([x0, y0, z0, x1, y1, z1], b.n++ * 6)
+    }
+    const Q = YEAR_W / 4
+    let drawn = ''
+    return {
+      draw({ back, front, right }) {
+        const key = `${back.toFixed(2)}|${front.toFixed(2)}|${right.toFixed(2)}`
+        if (key === drawn) return
+        drawn = key
+        for (const b of all) b.n = 0
+        // a line every quarter, every year a bright one, up to the right edge
+        for (let k = Math.ceil(X_MIN / Q); k * Q <= right + 1e-6; k++) {
+          seg(((k % 4) + 4) % 4 === 0 ? strong : faint, k * Q, 0, back, k * Q, 0, front)
+        }
+        seg(faint, right, 0, back, right, 0, front)
+        // rows, on the lattice out from the axis, and both edges
+        for (let z = -ROW; z > back; z -= ROW) seg(faint, X_MIN, 0, z, right, 0, z)
+        for (let z = ROW; z < front; z += ROW) seg(faint, X_MIN, 0, z, right, 0, z)
+        seg(faint, X_MIN, 0, front, right, 0, front)
+        seg(base, X_MIN, 0, back, right, 0, back)
+        seg(axis, X_MIN, 0.03, 0, right, 0.03, 0)
+        if (right >= total) seg(nowLine, total, 0.04, back, total, 0.04, front)
+        for (const b of all) {
+          b.l.geometry.attributes.position.needsUpdate = true
+          b.l.geometry.setDrawRange(0, b.n * 2)
+        }
+      },
+    }
+  })()
+  // the back wall and what stands on it, built at BACK and carried to the far edge
+  const wall = new THREE.Group()
+  scene.add(wall)
 
   // --- year numerals, lying on the axis lane; they light up as time reaches them ---
   const yearMarks = []
@@ -343,37 +418,22 @@ async function createTimeline(source, places) {
     m.rotation.x = -Math.PI / 2
     m.position.set(X(y) + 6.2, 0.04, 0.3)
     scene.add(m)
-    yearMarks.push({ x: X(y), mat: m.material, lit: -1 })
+    yearMarks.push({ x: X(y), mesh: m, mat: m.material, lit: -1 })
   }
 
   // --- "now": where the story currently ends ---
+  let nowMarks // shown once the board reaches them
   {
     const c = new THREE.Color('#ffb000').multiplyScalar(1.3)
-    scene.add(segments([total, 0, BACK, total, 12, BACK, total, 0.04, BACK, total, 0.04, FRONT], c, 0.8))
+    const post = segments([total, 0, BACK, total, 12, BACK], c, 0.8)
     const now = textPlane('NOW', { w: 9, h: 3.2, px: 150, color: '#ffb000', k: 1.6 })
     now.position.set(total, 14, BACK)
-    scene.add(now)
+    wall.add(post, now)
     const more = textPlane('to be continued_', { w: 30, h: 3, px: 46, k: 0.9 })
     more.rotation.x = -Math.PI / 2
     more.position.set(total + 18, 0.04, 0.2)
     scene.add(more)
-  }
-
-  // --- stars ---
-  {
-    const N = 900
-    const pos = new Float32Array(N * 3)
-    for (let i = 0; i < N; i++) {
-      pos[i * 3] = X_MIN - 100 + Math.random() * (X_MAX - X_MIN + 200)
-      pos[i * 3 + 1] = 4 + Math.random() * 150
-      pos[i * 3 + 2] = -60 - Math.random() * 260
-    }
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-    scene.add(new THREE.Points(geo, new THREE.PointsMaterial({
-      color: new THREE.Color(0.45, 1.0, 0.55), size: 1.3, sizeAttenuation: true,
-      transparent: true, opacity: 0.6, toneMapped: false,
-    })))
+    nowMarks = [post, now, more]
   }
 
   // --- blocks: roles, projects, moments ---
@@ -573,7 +633,7 @@ async function createTimeline(source, places) {
     e.base = base
     e.focus = 0
     e.live = 0
-    const len = e.x1 - e.x0
+    const len = e.x1 - e.x0 - e.trim
     e.len = len
     // +x, -x, top, bottom, front, back — shaded by face so the form reads
     e.mSide = new THREE.MeshBasicMaterial({ toneMapped: false })
@@ -596,7 +656,7 @@ async function createTimeline(source, places) {
     scene.add(e.tag)
     if (e.carded) addCard(e)
     if (e.parent) addTether(e)
-    if (e.peak) addMountain(e)
+    if (e.peak && !e.inRange) addMountain(e)
   }
   // outline of the focused block's full extent, so you can see where it ends
   const ghost = new THREE.LineSegments(unitEdges, new THREE.LineBasicMaterial({ transparent: true, opacity: 0.4, toneMapped: false }))
@@ -645,16 +705,19 @@ async function createTimeline(source, places) {
       ctx.fillText(`${n} so far`, 252, 34)
       tex.needsUpdate = true
     }
-    scene.add(line, head, dot, tag)
+    wall.add(line, head, dot, tag)
     return { steps, line, head, dot, tag, setCount }
   })()
 
   // --- playhead: the "when" you are at ---
   const playhead = new THREE.Group()
+  let playLine, sheet
   {
     const c = new THREE.Color('#c8ffc8').multiplyScalar(1.7)
-    playhead.add(segments([0, 0.05, BACK, 0, 0.05, FRONT, 0, 0, BACK, 0, 15, BACK], c, 0.9))
-    const sheet = new THREE.Mesh(
+    // its line across the board and its post on the back wall follow the edges
+    playLine = segments([0, 0.05, BACK, 0, 0.05, FRONT, 0, 0, BACK, 0, 15, BACK], c, 0.9)
+    playhead.add(playLine)
+    sheet = new THREE.Mesh(
       new THREE.PlaneGeometry(FRONT - BACK, 15),
       new THREE.MeshBasicMaterial({ color: 0x33ff33, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false, toneMapped: false })
     )
@@ -662,6 +725,14 @@ async function createTimeline(source, places) {
     sheet.position.set(0, 7.5, (FRONT + BACK) / 2)
     playhead.add(sheet)
     scene.add(playhead)
+  }
+  function fitPlayhead() {
+    const p = playLine.geometry.attributes.position
+    p.setZ(0, edge.back); p.setZ(1, edge.front); p.setZ(2, edge.back); p.setZ(3, edge.back)
+    p.needsUpdate = true
+    playLine.geometry.computeBoundingSphere()
+    sheet.scale.x = (edge.front - edge.back) / (FRONT - BACK)
+    sheet.position.z = (edge.front + edge.back) / 2
   }
 
   // --- globe: where home was. It rides with the camera in a corner of the
@@ -827,42 +898,10 @@ async function createTimeline(source, places) {
   })()
 
   // --- responsive rig: wide screens see ~5 years at once, narrow ones ~2 ---
-  const rig = {}
-  // As a window it stays clear of the terminal's footer (the socials): beside
-  // the terminal when the screen has room for it, otherwise just above the
-  // footer. With the terminal minimized, the CSS corner.
-  function placeWindow() {
-    const st = root.style
-    st.right = st.bottom = st.width = ''
-    if (api.full) return
-    const r = document.getElementById('term-window')?.getBoundingClientRect()
-    if (!r || !r.width) return
-    const gap = 16
-    const vw = window.innerWidth
-    const vh = window.innerHeight
-    const side = vw - r.right - gap * 2
-    if (side >= 300) {
-      st.width = `${Math.min(560, side)}px`
-      st.right = `${gap}px`
-      st.bottom = `${Math.max(gap, vh - r.bottom)}px`
-    } else {
-      const foot = document.getElementById('foot')?.getBoundingClientRect().height || 0
-      st.right = `${Math.max(12, vw - r.right + 12)}px`
-      st.bottom = `${Math.max(12, vh - r.bottom + foot + 12)}px`
-    }
-  }
-  // the terminal minimizing or coming back moves it without a resize event
-  let placed = ''
-  new MutationObserver(() => {
-    if (!api.open || api.full) return
-    placeWindow()
-    const now = `${root.style.right}|${root.style.bottom}|${root.style.width}`
-    if (now !== placed) resize()
-  })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  const rig = { zoom: 1 }
+  let zoom = 1 // how far the camera has pulled back (see ZOOM_OUT)
+  let lead = 0.8 // where the playhead sits across the view (eases to rig.lead or the background's)
   function resize() {
-    placeWindow()
-    placed = `${root.style.right}|${root.style.bottom}|${root.style.width}`
     const w = root.clientWidth || window.innerWidth
     const h = root.clientHeight || window.innerHeight
     const aspect = w / h
@@ -876,12 +915,14 @@ async function createTimeline(source, places) {
     camera.fov = rig.fov
     camera.aspect = aspect
     camera.updateProjectionMatrix()
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    // as the background, mostly under the terminal: 1x is plenty, and cheap
+    const dpr = api.full ? Math.min(window.devicePixelRatio || 1, 2) : 1
     renderer.setPixelRatio(dpr)
     renderer.setSize(w, h, false)
     composer.setPixelRatio(dpr)
     composer.setSize(w, h)
     globe?.place(w, h, narrow)
+    skyline.resize(rig.fov, aspect)
   }
 
   // --- filters (legend chips double as toggles) ---
@@ -1016,6 +1057,16 @@ async function createTimeline(source, places) {
       if (e.video.title) video.setAttribute('aria-label', e.video.title)
       body.append(video)
     }
+    if (e.spotify) {
+      // a Spotify player for the music it made
+      const frame = document.createElement('iframe')
+      frame.className = 'tml-panel-spotify'
+      frame.src = e.spotify.src
+      frame.title = e.spotify.title || 'Spotify player'
+      frame.loading = 'lazy'
+      frame.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+      body.append(frame)
+    }
     if (e.parent) {
       // a moment within a role: say whose, and offer the way back to it
       const up = make('button', 'tml-panel-within', `↳ during ${e.parent.short || e.parent.title}`)
@@ -1087,7 +1138,7 @@ async function createTimeline(source, places) {
     }
     for (const l of e.links) {
       const a = make('a', '', `${l.label} ↗`)
-      a.href = l.url
+      a.href = l.url.startsWith('/') ? withBase(l.url) : l.url // a file on this site (a paper) keeps the base path
       a.rel = 'noopener'
       a.target = '_blank'
       links.append(a)
@@ -1335,6 +1386,34 @@ async function createTimeline(source, places) {
     scrub.setAttribute('aria-valuetext', f ? `${year}: ${f.fullTitle}` : year)
   }
 
+  // --- the board's extent: everything built so far, with room around it ---
+  const goal = { ...EDGE_MIN }
+  function fitBoard(dt, f) {
+    goal.back = EDGE_MIN.back
+    goal.front = EDGE_MIN.front
+    goal.right = EDGE_MIN.right
+    for (const e of entries) {
+      if (e.x0 > pos + 0.01) continue
+      const deep = e.mountain ? PEAK_R : BAR_D / 2
+      if (e.z < 0) goal.back = Math.min(goal.back, e.z - deep - 2)
+      else goal.front = Math.max(goal.front, e.z + deep + 2)
+      const end = e.point && !e.carded ? e.x1 + TAG_GAP + e.tagW : Math.min(e.x1, pos)
+      goal.right = Math.max(goal.right, end)
+    }
+    for (const b of badges) if (b.have) goal.front = Math.max(goal.front, b.mesh.position.z + 4)
+    // (and the whole of the block in focus: its outline shows where it ends)
+    goal.right = Math.min(X_MAX, Math.max(goal.right, pos, f && !f.present ? f.x1 : -Infinity) + YEAR_W * 1.5)
+    const k = 1 - Math.exp(-dt * (reduceMotion ? 30 : 2.5))
+    for (const side of ['back', 'front', 'right']) {
+      edge[side] += (goal[side] - edge[side]) * k
+      if (Math.abs(goal[side] - edge[side]) < 0.005) edge[side] = goal[side]
+    }
+    board.draw(edge)
+    wall.position.z = edge.back - BACK
+    fitPlayhead()
+    for (const m of nowMarks) m.visible = edge.right >= total
+  }
+
   // --- frame ---
   const pointer = { x: 0, y: 0 }
   const tagLight = new THREE.Color(0.8, 1, 0.8)
@@ -1347,8 +1426,9 @@ async function createTimeline(source, places) {
 
     if (playing) {
       // hold each entry long enough to read it, and wait while the panel is being read
-      // (as a window there is no panel to read: it just keeps building, and loops)
-      const dwell = !api.full ? 2.4 : focused ? clamp(3.5 + focused.description.length / 28, 5, 16) : 2
+      // (as the background there is no panel to read: it just keeps building, and loops)
+      // as the background the side window shows each stop: long enough to glance at
+      const dwell = !api.full ? (focused ? clamp(4 + focused.description.length / 80, 5, 9) : 2.4) : focused ? clamp(3.5 + focused.description.length / 28, 5, 16) : 2
       if (!panel.matches(':hover')) playT += dt
       if (playT > dwell) {
         playT = 0
@@ -1364,12 +1444,35 @@ async function createTimeline(source, places) {
     }
     pos += (target - pos) * (1 - Math.exp(-dt * (reduceMotion ? 30 : 5)))
 
-    // the playhead sits right of centre on wide screens: the past fills the view
-    const cx = pos - rig.lead * rig.halfW
+    // the camera pulls back as the board fills: the more entries the playhead
+    // has reached, the farther out it sits (eased, so a jump glides there)
+    let reached = 0
+    for (const e of entries) if (e.x0 <= pos) reached++
+    const fill = reached / entries.length
+    const zoomGoal = 1 + ZOOM_OUT * fill * fill * (3 - 2 * fill)
+    zoom += (zoomGoal - zoom) * (1 - Math.exp(-dt * (reduceMotion ? 30 : 1.6)))
+    // …and as the board grows deeper than it was laid out for, it pulls back
+    // further and aims at the board's middle, so both edges stay in view
+    const deep = 1 + 0.6 * Math.max(0, (edge.front - edge.back) / (FRONT - BACK) - 1)
+    const lookZ = rig.lookZ + ((edge.front + edge.back) / 2 - (FRONT + BACK) / 2) * 0.5
+    const view = zoom * deep
+    const halfW = rig.halfW * view
+    rig.zoom = view
+
+    // the playhead sits right of centre on wide screens: the past fills the view.
+    // As the background it sits near the right edge, so the built board shows
+    // around the terminal and the newest block builds in the margin.
+    const leadGoal = api.full || rig.narrow ? rig.lead : 0.8
+    lead += (leadGoal - lead) * (1 - Math.exp(-dt * (reduceMotion ? 30 : 3)))
+    const cx = pos - lead * halfW
     const sway = reduceMotion ? 0 : 1
-    camera.position.set(cx + pointer.x * 5 * sway, rig.camY + pointer.y * 2.5 * sway, rig.camZ)
-    camera.lookAt(cx, 0, rig.lookZ)
-    const viewLeft = cx - rig.halfW * 0.86
+    camera.position.set(
+      cx + pointer.x * 5 * sway,
+      rig.camY * view + pointer.y * 2.5 * sway,
+      lookZ + (rig.camZ - rig.lookZ) * view
+    )
+    camera.lookAt(cx, 0, lookZ)
+    const viewLeft = cx - halfW * 0.86
     playhead.position.x = pos
 
     // the entry in focus is the last one reached, and it stays in focus (panel
@@ -1383,6 +1486,12 @@ async function createTimeline(source, places) {
       focused = f
       showPanel(f)
       for (const e of entries) e.dot.classList.toggle('tml-dot-on', e === f)
+    }
+    // playing by itself behind the terminal: say where it is, once it gets there
+    // (not on every entry it passes on the way)
+    if (!api.full && !held && Math.abs(target - pos) < 1.5 && (focused?.id || null) !== told) {
+      told = focused?.id || null
+      setFocus(told, 'timeline')
     }
 
     for (const e of entries) {
@@ -1453,7 +1562,7 @@ async function createTimeline(source, places) {
       // the label rides the front face; on long blocks it sticks to the left
       // edge of the view instead of scrolling away with the block's start
       const lw = e.tag.userData.w
-      const lx = clamp(viewLeft, e.x0 + 0.6, Math.max(e.x0 + 0.6, e.x1 - lw - 0.6))
+      const lx = clamp(viewLeft, e.x0 + 0.6, Math.max(e.x0 + 0.6, e.x0 + e.len - lw - 0.6))
       const reveal = clamp((e.x0 + built - 0.3 - lx) / lw, 0, 1)
       e.tag.visible = reveal > 0.02
       e.tag.position.x = lx
@@ -1473,6 +1582,7 @@ async function createTimeline(source, places) {
 
     // year numerals: lit once reached
     for (const y of yearMarks) {
+      y.mesh.visible = y.x < edge.right - 1
       const lit = pos >= y.x - 0.01 ? 1 : 0
       if (lit !== y.lit) { y.lit = lit; y.mat.color.setScalar(lit ? 1.35 : 0.3) }
     }
@@ -1498,6 +1608,8 @@ async function createTimeline(source, places) {
       chart.setCount(i)
     }
 
+    fitBoard(dt, f)
+    skyline.update({ pos, dt, now, mainCamera: camera, focus: f, back: edge.back })
     globe?.update(now, f, ease)
     readout(f)
     scrubHead.style.left = pct(pos)
@@ -1507,7 +1619,7 @@ async function createTimeline(source, places) {
   // --- input ---
   const canvas = renderer.domElement
   function onWheel(ev) {
-    if (!api.full) return // as a window it is a preview: the page scrolls as usual
+    if (!api.full) return // as the background it is a preview: the page scrolls as usual
     ev.preventDefault()
     const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1
     const delta = (Math.abs(ev.deltaY) >= Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX) * unit
@@ -1527,7 +1639,7 @@ async function createTimeline(source, places) {
   }
   let drag = null
   function onPointerDown(ev) {
-    if (ev.button > 0 || !api.full) return // a click on the window expands it (see the root listener)
+    if (ev.button > 0 || !api.full) return // a click on the background expands it (see the root listener)
     drag = { x: ev.clientX, moved: 0 }
     canvas.setPointerCapture(ev.pointerId)
   }
@@ -1542,7 +1654,7 @@ async function createTimeline(source, places) {
       const dx = drag.x - ev.clientX
       drag.moved += Math.abs(dx)
       drag.x = ev.clientX
-      if (drag.moved > 6) goTo(target + dx * rig.pxToWorld)
+      if (drag.moved > 6) goTo(target + dx * rig.pxToWorld * rig.zoom)
     } else if (ev.pointerType === 'mouse') {
       canvas.style.cursor = !api.full || pick(ev) ? 'pointer' : 'grab'
     }
@@ -1598,23 +1710,16 @@ async function createTimeline(source, places) {
     setPlaying(!playing)
     if (playing) step(1, { user: false })
   })
-  $('.tml-close').addEventListener('click', () => api.close())
-  $('.tml-shrink').addEventListener('click', () => setFull(false))
-  // as a window: the red dot closes it, and a click anywhere else (or Enter) expands it
-  $('.tml-titlebar .tl-close').addEventListener('click', (ev) => { ev.stopPropagation(); api.close() })
-  // (only a click that began on the window: the one on [▭ window] that just
-  // shrank it bubbles up here too, and must not expand it again)
+  // closing it from the full screen puts it back behind the terminal
+  $('.tml-close').addEventListener('click', () => setFull(false))
+  // as the background: a click on it (wherever the terminal does not cover it) expands it
+  // (only a click that began on the background: the one on [× close] that
+  // just shrank it bubbles up here too, and must not expand it again)
   let armed = false
   root.addEventListener('pointerdown', () => { armed = api.open && !api.full })
   root.addEventListener('click', () => {
     if (armed && api.open && !api.full) setFull(true)
     armed = false
-  })
-  root.addEventListener('keydown', (ev) => {
-    if (api.full || ev.target !== root || (ev.key !== 'Enter' && ev.key !== ' ')) return
-    ev.preventDefault()
-    ev.stopPropagation()
-    setFull(true)
   })
   // keep Tab inside the dialog (only while it fills the screen)
   root.addEventListener('focusout', (ev) => {
@@ -1626,19 +1731,20 @@ async function createTimeline(source, places) {
     if (api.open && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(frame) }
   }
 
-  // Two sizes: a small window beside the terminal that plays through the story
-  // on its own, and the full screen, where you drive it.
+  // Two modes: the background behind the terminal, which plays through the
+  // story on its own, and the full screen above it, where you drive it.
   let returnFocus = null
   function setFull(on) {
     if (!api.open) return
     api.full = on
-    root.classList.toggle('tml-win', !on)
+    root.classList.toggle('tml-bg', !on)
     document.documentElement.classList.toggle('timeline-on', on)
-    root.setAttribute('role', on ? 'dialog' : 'region')
-    if (on) root.setAttribute('aria-modal', 'true')
-    else root.removeAttribute('aria-modal')
-    root.setAttribute('aria-label', on ? '3D timeline' : '3D timeline preview — press Enter to expand')
-    root.tabIndex = on ? -1 : 0
+    document.documentElement.classList.toggle('timeline-bg', !on)
+    // as the background it is decoration (the tabs carry the way in)
+    root.setAttribute('role', on ? 'dialog' : 'presentation')
+    if (on) { root.setAttribute('aria-modal', 'true'); root.removeAttribute('aria-hidden') }
+    else { root.removeAttribute('aria-modal'); root.setAttribute('aria-hidden', 'true') }
+    root.setAttribute('aria-label', '3D timeline')
     focused = undefined // refresh the panel
     shown = ''
     lastInput = performance.now()
@@ -1649,7 +1755,8 @@ async function createTimeline(source, places) {
       root.focus({ preventScroll: true })
     } else {
       window.removeEventListener('keydown', onKey, true)
-      setPlaying(!reduceMotion)
+      setPlaying(!reduceMotion && !held)
+      told = undefined // tell the window where it is again
       if (root.contains(document.activeElement)) {
         if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true })
         else document.activeElement.blur()
@@ -1659,13 +1766,29 @@ async function createTimeline(source, places) {
   }
   api.setFull = setFull
 
+  // The terminal's focus (an entry in the list, an open project): glide there
+  // and hold, behind the terminal, until it lets go; then play on from there.
+  let held = null
+  let told // the entry last reported as the timeline's own focus
+  const byId = new Map(entries.map((e) => [e.id, e]))
+  function follow({ id, source }) {
+    if (source !== 'terminal') return
+    held = (id && byId.get(id)) || null
+    if (!api.open || api.full) return
+    if (held) goTo(held.d)
+    else { told = undefined; setPlaying(!reduceMotion) }
+  }
+  onFocus(follow)
+
   api.show = ({ intro = true, full = false } = {}) => {
     if (api.open) return setFull(full)
     api.open = true
     root.hidden = false
-    // start on an empty board and fast-forward to where the story starts:
-    // the years before it build on the way there
-    const start = storyD()
+    // start on an empty board and fast-forward: as the background, all the way
+    // to now (it loops back to where the story starts from there); opened full
+    // screen, to where the story starts. Everything before builds on the way.
+    follow(getFocus()) // the terminal may already be looking at something
+    const start = held ? held.d : full ? storyD() : MAX
     pos = intro && !reduceMotion ? MIN - 30 : start
     target = start
     window.addEventListener('resize', resize)
@@ -1686,8 +1809,11 @@ async function createTimeline(source, places) {
     window.removeEventListener('keydown', onKey, true)
     document.removeEventListener('visibilitychange', onVisibility)
     root.hidden = true
-    root.classList.remove('tml-win')
-    document.documentElement.classList.remove('timeline-on')
+    root.classList.remove('tml-bg')
+    document.documentElement.classList.remove('timeline-on', 'timeline-bg')
+    // it is not playing anything any more
+    told = undefined
+    if (getFocus().source === 'timeline') setFocus(null, 'timeline')
     if (wasFull && returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true })
   }
   root.hidden = true

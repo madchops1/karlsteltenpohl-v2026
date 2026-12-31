@@ -23,7 +23,7 @@
   {
     "slug": "visualz",
     "title": "VISUALZ VJ Workstation v3.x.x",
-    "year": "2026–Present",
+    "year": "2024–Present",
     "skills": ["SaaS", "Software design", "Hardware design", "Content marketplace", "Shaders", "MIDI", "Generative AI"],
     "description": "VISUALZ 3 is a real-time workstation for live visuals, built to make video feel as performable as audio. It brings creation, generation, mixing, effects, layers, shaders, and audio-reactive control into one focused app for VJs, artists, performers, and live event creators.\n\nInstead of jumping between multiple tools, VISUALZ lets you build and perform inside a single environment. You can mix clip-based layers, react to live audio, generate visual assets, patch effects, control visuals with MIDI, and shape a full live set in real time.\n\nVersion 3 expands the original VISUALZ concept into a more complete creative system, with built-in AI tools for generating video, shaders, 3D models, textures, sprite sheets, and plug-ins. It is designed for both experimentation and performance, whether you are running visuals from a laptop or using the CVJ-1, the world’s first fully integrated touchscreen VJ deck.\n\nVISUALZ 3 is built around one core idea: video deserves tools that are as immediate, expressive, and playable as music.",
     "images": [
@@ -114,7 +114,7 @@
   {
     "slug": "58peaks",
     "title": "58peaks",
-    "year": "2025",
+    "year": "2025–Present",
     "skills": ["Graphic design", "Illustration"],
     "description": "58Peaks.net is my passion project—a creative journey to capture the beauty and spirit of Colorado’s 14ers through art and design. Each poster in the series is a hand-crafted tribute to one of Colorado’s 58 peaks over 14,000 feet, blending my love for the outdoors with my background in design and technology.\n\nWhat started as a personal challenge—to summit, and learn about these mountains—has grown into a collection that celebrates adventure, resilience, and the landscapes that inspire us. For me, 58Peaks is more than artwork; it’s a way to share the awe of these summits and to connect with others who find meaning in the mountains.",
     "images": [
@@ -143,15 +143,36 @@
     ]
   },
   {
-    "slug": "visualz-v1-v2",
-    "title": "VISUALZ VJ Worksation v1.x.x & v2.x.x",
-    "year": "2018–2025",
+    "slug": "visualz-v2",
+    "title": "VISUALZ VJ Workstation v2.x.x",
+    "year": "2021–2023",
     "skills": ["SaaS", "Software design", "Hardware design", "Product"],
-    "description": "Since 2018 I’ve been building VISUALZ (visualzstudio.com), a project that’s grown into a fully-fledged tool for DJs, artists, and performers to bring their music to life with real-time, audio-reactive visuals.\n\nWhat started as a creative experiment has gone through dozens of versions and iterations, each one pushing the boundaries of what live visuals can be. Along the way, I’ve designed not only the software but also hardware that’s currently in development—making VISUALZ a complete platform for performance and expression.\n\nAt its core, VISUALZ is about merging sound and light in a way that feels intuitive, immersive, and powerful. It’s a project that’s continually evolving, shaped by feedback from the community and my own obsession with the intersection of music, technology, and design.",
+    "description": "VISUALZ v2 grew the first version into a fully-fledged tool for DJs, artists, and performers to bring their music to life with real-time, audio-reactive visuals.\n\nWhat started as a creative experiment has gone through dozens of versions and iterations, each one pushing the boundaries of what live visuals can be. Along the way, I’ve designed not only the software but also hardware that’s currently in development—making VISUALZ a complete platform for performance and expression.\n\nAt its core, VISUALZ is about merging sound and light in a way that feels intuitive, immersive, and powerful. It’s a project that’s continually evolving, shaped by feedback from the community and my own obsession with the intersection of music, technology, and design.",
     "images": [
       {
         "src": "/images/projects/visualz-v1-v2/01.jpg",
-        "alt": "VISUALZ VJ Worksation v1.x.x & v2.x.x",
+        "alt": "VISUALZ VJ Workstation v2.x.x",
+        "width": 800,
+        "height": 600
+      }
+    ],
+    "links": [
+      {
+        "label": "visualzstudio.com",
+        "url": "https://visualzstudio.com"
+      }
+    ]
+  },
+  {
+    "slug": "visualz-v1",
+    "title": "VISUALZ VJ Workstation v1.x.x",
+    "year": "2018–2020",
+    "skills": ["Software design", "Product"],
+    "description": "In 2018 I started building VISUALZ (visualzstudio.com): a creative experiment in giving DJs, artists, and performers real-time, audio-reactive visuals for their music.\n\nVersion 1 was the first working take on the idea, and the start of the line that led to v2, VISUALZ 3 and the CVJ-1 deck.",
+    "images": [
+      {
+        "src": "/images/projects/visualz-v1-v2/01.jpg",
+        "alt": "VISUALZ VJ Workstation v1.x.x",
         "width": 800,
         "height": 600
       }

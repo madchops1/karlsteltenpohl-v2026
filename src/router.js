@@ -2,6 +2,8 @@
 // after hydration, navigation is soft: commands push URLs, clicks on internal
 // project links run the matching command, popstate replays it.
 
+import redirects from './data/redirects.json'
+
 export const SITE_TITLE = 'Karl Steltenpohl — Software Engineer'
 
 // '/' on the custom domain; '/karlsteltenpohl-v2026/' on the github.io preview
@@ -21,7 +23,7 @@ export function commandForPath(pathname) {
   if (path === '/') return 'home'
   if (path === '/timeline') return 'home' // the timeline is the home page now; old links land there
   const m = path.match(/^\/projects\/([a-z0-9-]+)$/i)
-  if (m) return `open ${m[1]}`
+  if (m) return `open ${redirects[m[1]] || m[1]}` // an old slug opens the project it became
   return null
 }
 

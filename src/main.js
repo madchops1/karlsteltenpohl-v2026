@@ -1,8 +1,10 @@
 import { Terminal } from './terminal.js'
-import { registerCommands, applyCrtPreference, shrinkTimeline } from './commands.js'
+import { registerCommands, applyCrtPreference, shrinkTimeline, launchTimeline, closeTimeline, timelineEntries } from './commands.js'
 import { initRouter, commandForPath, withBase } from './router.js'
-import { initBackground, startFlyer } from './background.js'
+import { initBackdrop, startBackdrop, playFlyer } from './backdrop.js'
+import { initBanner3D } from './banner3d.js'
 import { initAds } from './ads.js'
+import { initMedia } from './media.js'
 import { typewrite, finishActive } from './typewriter.js'
 
 applyCrtPreference()
@@ -16,6 +18,13 @@ const term = new Terminal({
 
 registerCommands(term)
 initRouter(term)
+initMedia(term, { entries: timelineEntries }) // media and timeline entries open beside the terminal, not in it
+// behind the terminal: the 3D timeline, or Minesweeper (tabs in the titlebar)
+initBackdrop({
+  launch: () => launchTimeline(),
+  close: () => closeTimeline(),
+  expand: () => launchTimeline({ full: true }),
+}, { onFlyer: () => startFlyerSession() })
 
 // Returned command output types itself out; frames glitch in when reached.
 // Running a new command finishes whatever is still typing.
@@ -62,6 +71,15 @@ if (tlMax) { tlMax.title = 'restore'; tlMax.addEventListener('click', () => setM
 const KONAMI = ['ArrowUp', 'ArrowDown', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a', 'Enter']
 let konamiI = 0
 let flyerOn = false
+function startFlyerSession() {
+  if (flyerOn) return
+  const doc = document.documentElement
+  if (playFlyer(() => { flyerOn = false; doc.classList.remove('flyer-on'); setMinimized(false) })) {
+    flyerOn = true
+    doc.classList.add('flyer-on')
+    setMinimized(true)
+  }
+}
 window.addEventListener('keydown', (e) => {
   if (flyerOn) return // the flyer owns the keyboard while it runs
   if (document.documentElement.classList.contains('timeline-on')) return // so does the 3D timeline
@@ -71,12 +89,7 @@ window.addEventListener('keydown', (e) => {
     konamiI++
     if (konamiI === KONAMI.length) {
       konamiI = 0
-      const doc = document.documentElement
-      if (startFlyer(() => { flyerOn = false; doc.classList.remove('flyer-on'); setMinimized(false) })) {
-        flyerOn = true
-        doc.classList.add('flyer-on')
-        setMinimized(true)
-      }
+      startFlyerSession()
     }
   } else {
     konamiI = key === KONAMI[0] ? 1 : 0
@@ -107,14 +120,33 @@ const boot = () => {
   term.exec(initial, { echo: true, push: false, record: false })
   term.decorate = decorate
   term.scrollToTop()
-  // Start the animated background only after the boot sequence has the
-  // stage — keeps the canvas render loop off the main thread during load.
+  // Start the background only after the boot sequence has the stage — keeps
+  // its render loop (and the three.js chunk) off the main thread during load.
+  const start = () => startBackdrop()
+  'requestIdleCallback' in window
+    ? requestIdleCallback(start, { timeout: 2500 })
+    : setTimeout(start, 1500)
   if (!document.documentElement.classList.contains('crt-off')) {
-    const start = () => initBackground()
-    'requestIdleCallback' in window
-      ? requestIdleCallback(start, { timeout: 2500 })
-      : setTimeout(start, 1500)
     initAds() // featured-work popups, held back for the first 30s
   }
 }
-typewrite(document.getElementById('masthead'), { onDone: boot })
+const typeMasthead = () => typewrite(document.getElementById('masthead'), { onDone: boot })
+// The inline boot screen (index.html) holds the stage until fonts, the QR and this
+// module are in; its promise resolves as the badge flies home. No boot screen
+// (no-JS prerender path, crt off, reduced motion): go straight away.
+const landed = window.__bootReady ? window.__bootReady() : Promise.resolve()
+
+// The live 3D logo loads behind the boot screen and decodes in as the badge lands.
+// Until then the static banner is held back (and skipped by the typewriter); it
+// fades in instead if the 3D one can't start (no WebGL, too slow).
+const html = document.documentElement
+if (!html.classList.contains('crt-off') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  html.classList.add('banner-pending')
+  document.querySelectorAll('.mast-home .banner').forEach((b) => { b.dataset.twSkip = '' })
+  const reveal = () => html.classList.remove('banner-pending')
+  // either way the hold ends: when the 3D one runs it hides the static banner
+  // itself, and the static one is back if the 3D one stops later (crt off)
+  initBanner3D({ when: landed }).then(reveal, reveal)
+  landed.then(() => setTimeout(() => { if (!document.querySelector('.mast-home.banner-3d')) reveal() }, 1500))
+}
+landed.then(typeMasthead)

@@ -10,7 +10,8 @@ const SLUGS = [
   'realtimefetch',
   'straightpathforward',
   '58peaks',
-  'visualz-v1-v2',
+  'visualz-v2',
+  'visualz-v1',
   'robot-and-puppy-2',
   'robot-and-puppy-1',
   'json-threejs-character-generator',
@@ -59,10 +60,14 @@ function ldGraph(html, label) {
 const ldNode = (graph, type) => graph.find((n) => n['@type'] === type)
 const ORIGIN = 'https://karlsteltenpohl.com'
 
-// exactly the 26 expected project pages
+// old slugs that forward to a project's new page (src/data/redirects.json)
+const REDIRECTS = JSON.parse(await readFile(new URL('../src/data/redirects.json', import.meta.url), 'utf8'))
+
+// exactly the expected project pages (redirect pages are checked below)
 const pageFiles = (await readdir(new URL('projects/', dist)).catch(() => []))
   .filter((f) => f.endsWith('.html'))
   .map((f) => f.replace(/\.html$/, ''))
+  .filter((f) => !(f in REDIRECTS))
 check(
   pageFiles.length === SLUGS.length,
   `expected ${SLUGS.length} project pages, found ${pageFiles.length}`
@@ -162,6 +167,15 @@ const timelinePage = await readFile(new URL('timeline.html', dist), 'utf8').catc
 check(timelinePage.includes('class="project timeline"'), 'timeline: alias page missing or without timeline markup')
 check(timelinePage.includes(`<link rel="canonical" href="${ORIGIN}/"`), 'timeline: alias should be canonical to home')
 
+// each old slug has a forwarding page to a project that exists
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  check(SLUGS.includes(to), `redirect ${from} → ${to}: no such project`)
+  check(!SLUGS.includes(from), `redirect ${from}: a project still uses that slug`)
+  const page = await readFile(new URL(`projects/${from}.html`, dist), 'utf8').catch(() => '')
+  check(page.includes(`url=${BASE}/projects/${to}"`), `redirect ${from}: missing page or meta refresh to ${to}`)
+  check(page.includes(`<link rel="canonical" href="${ORIGIN}/projects/${to}"`), `redirect ${from}: canonical should be ${to}`)
+}
+
 // sitemap, CNAME, 404
 const sitemap = await readFile(new URL('sitemap.xml', dist), 'utf8').catch(() => '')
 const locs = [...sitemap.matchAll(/<loc>/g)].length
@@ -181,4 +195,4 @@ if (errors.length) {
   for (const e of errors) console.error('  ✗ ' + e)
   process.exit(1)
 }
-console.log(`verify ok: ${SLUGS.length} project pages, home timeline, /timeline alias, JSON-LD, sitemap, CNAME, 404`)
+console.log(`verify ok: ${SLUGS.length} project pages, home timeline, /timeline alias, ${Object.keys(REDIRECTS).length} redirect(s), JSON-LD, sitemap, CNAME, 404`)

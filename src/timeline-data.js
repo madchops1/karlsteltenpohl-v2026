@@ -136,8 +136,10 @@ export function buildTimeline(projects, extras = []) {
       description:
         x.description ||
         (peak ? `Stood on top of ${peak.name}: ${feet(peak.elevation)}, in Colorado’s ${peak.range}.` : ''),
-      image: x.image || null,
+      image: x.image || x.images?.[0] || null,
+      images: x.images || (x.image ? [x.image] : []), // more than one: the media window pages through them
       video: x.video || null,
+      spotify: x.spotify || null,
       peak,
       place: x.place || null,
       badge: x.badge || (peak ? { name: peak.name, icon: 'Summit', note: feet(peak.elevation) } : null),
@@ -178,11 +180,13 @@ export function timelineSpan(entries) {
 }
 
 // src/data/places.json — where home was, oldest first:
-//   { "date": "2009" | "2009-06", "name": "Chicago, IL", "lat": 41.88, "lon": -87.63 }
-// The 3D view draws them on a globe, with a line following each move.
+//   { "date": "2009" | "2009-06", "name": "Chicago, IL", "lat": 41.88, "lon": -87.63,
+//     "skyline": "chicago" }
+// The 3D view draws them on a globe, with a line following each move, and puts
+// that home's skyline (a key of CITIES in src/skyline.js) behind the board.
 export function buildPlaces(places = []) {
   return places
-    .map((p) => ({ t: parseDate(p.date), name: p.name, lat: Number(p.lat), lon: Number(p.lon) }))
+    .map((p) => ({ t: parseDate(p.date), name: p.name, lat: Number(p.lat), lon: Number(p.lon), skyline: p.skyline || null }))
     .filter((p) => p.t !== null && Number.isFinite(p.lat) && Number.isFinite(p.lon))
     .sort((a, b) => a.t - b.t)
 }

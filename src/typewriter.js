@@ -29,6 +29,7 @@ export function typewrite(root, { follow = false, scroller = null, onFrame = nul
       return
     }
     if (node.nodeType !== Node.ELEMENT_NODE && node.nodeType !== Node.DOCUMENT_FRAGMENT_NODE) return
+    if (node.nodeType === Node.ELEMENT_NODE && 'twSkip' in node.dataset) return // left as is
     if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains('frame')) {
       steps.push({ frame: node })
       return

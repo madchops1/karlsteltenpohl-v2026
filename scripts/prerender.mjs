@@ -19,6 +19,11 @@ const projects = JSON.parse(
   await readFile(new URL('../src/data/projects.json', import.meta.url), 'utf8')
 )
 
+// old project slugs → their new slug (a project that was split or renamed)
+const redirects = JSON.parse(
+  await readFile(new URL('../src/data/redirects.json', import.meta.url), 'utf8')
+)
+
 const moments = JSON.parse(
   await readFile(new URL('../src/data/timeline.json', import.meta.url), 'utf8')
 )
@@ -385,6 +390,29 @@ await writeFile(
   })
 )
 
+// old project URLs forward to the project's new page. GitHub Pages can't send
+// a real 301, so each is a tiny page: canonical + meta refresh, and a script
+// that keeps any #hash or ?query. Not in the sitemap.
+for (const [from, to] of Object.entries(redirects)) {
+  const target = `${BASE}/projects/${to}`
+  await writeFile(
+    new URL(`projects/${from}.html`, dist),
+    `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Moved — ${esc(SITE_TITLE)}</title>
+<link rel="canonical" href="${ORIGIN}/projects/${to}" />
+<meta name="robots" content="noindex" />
+<meta http-equiv="refresh" content="0; url=${target}" />
+<script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script>
+</head>
+<body><p>This page moved to <a href="${target}">${ORIGIN}/projects/${to}</a>.</p></body>
+</html>
+`
+  )
+}
+
 // 404 — a real error page, terminal-styled
 await writeFile(
   new URL('404.html', dist),
@@ -409,4 +437,4 @@ const sitemap =
   `\n</urlset>\n`
 await writeFile(new URL('sitemap.xml', dist), sitemap)
 
-console.log(`prerendered ${projects.length} project pages + home (+ /timeline alias) + 404 + sitemap (${urls.length} urls)`)
+console.log(`prerendered ${projects.length} project pages + home (+ /timeline alias) + ${Object.keys(redirects).length} redirect(s) + 404 + sitemap (${urls.length} urls)`)

@@ -1,0 +1,14 @@
+{
+  "columbia-college-chicago": { "name": "Columbia College", "address": "600 S Michigan Ave, Chicago", "lat": 41.8743, "lon": -87.6247, "floors": 15 },
+  "etw": { "name": "Experience The Web", "address": null },
+  "warwick-publishing": { "name": "Warwick Publishing", "address": null },
+  "etecc": { "name": "eTecc", "address": null },
+  "lightology": { "name": "Lightology", "address": null },
+  "music-dealers": { "name": "Music Dealers", "address": null },
+  "barchart": { "name": "Barchart", "address": null },
+  "label-insight": { "name": "Label Insight", "address": null },
+  "superfly": { "name": "Superfly", "address": null },
+  "topiary-communications": { "name": "Topiary Communications", "address": null },
+  "oranj-financial-advisor-tools": { "name": "Oranj", "address": null },
+  "the-desire-company": { "name": "The Desire Company", "address": null }
+}

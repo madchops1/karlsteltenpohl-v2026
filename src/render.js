@@ -1,6 +1,7 @@
 // Pure DOM builders: projects.json entries → output fragments. The prerender
 // template in scripts/prerender.mjs mirrors this markup — keep them in sync
-// (scripts/verify.mjs asserts the shared class names/structure in the build).
+// (scripts/verify.mjs asserts the shared class names/structure in the build) —
+// except for media, which prints as references here (see renderFrame).
 import { withBase } from './router.js'
 import { splitTimeline } from './timeline-data.js'
 
@@ -46,40 +47,59 @@ export function renderLs(projects) {
   return nav
 }
 
-export function renderFrame(img, label, { eager = false } = {}) {
-  const figure = el('figure', { class: 'frame' })
-  figure.append(el('span', { class: 'frame-label', 'aria-hidden': 'true', text: label }))
-  const wrap = el('span', { class: 'img-wrap' })
-  const attrs = { src: withBase(img.src), alt: img.alt, decoding: 'async' }
-  if (img.width && img.height) {
-    attrs.width = img.width
-    attrs.height = img.height
-  }
-  if (eager) attrs.fetchpriority = 'high'
-  else attrs.loading = 'lazy'
-  wrap.append(el('img', attrs))
-  figure.append(wrap)
-  return figure
+// Media stays out of the terminal: each image or video prints as a one-line
+// reference, and the media window (media.js) shows whichever one is in focus —
+// scrolled to the middle of the terminal, hovered, or clicked. The prerendered
+// static page (scripts/prerender.mjs) keeps real <figure> frames for readers and
+// crawlers without JS; this is the hydrated, interactive form.
+export function mediaItem(m, type = m.type || (m.poster || /\.(mp4|webm|mov)$/i.test(m.src) ? 'video' : 'img')) {
+  const item = { type, src: withBase(m.src) }
+  if (m.alt) item.alt = m.alt
+  if (m.title) item.title = m.title
+  if (m.poster) item.poster = withBase(m.poster)
+  if (m.start) item.start = m.start
+  if (m.width && m.height) Object.assign(item, { width: m.width, height: m.height })
+  return item
 }
 
-// a project's "videos": [{ src, poster, title, width, height, start (seconds in) }] — framed like an
-// image, but the wrapper is not .img-wrap, so the glitch reveal leaves it alone
+// an entry's pictures, video or Spotify player, as the media window takes them
+// (null when it has none): a moment with several pictures hands over all of them
+export function entryMedia(e) {
+  const media = e.video
+    ? mediaItem(e.video, 'video')
+    : e.spotify
+      ? { type: 'spotify', src: e.spotify.src, title: e.spotify.title || '' } // an embed: its URL is absolute
+      : e.image
+        ? mediaItem(e.image, 'img')
+        : null
+  if (!media) return null
+  const list = media.type === 'img' && e.images?.length > 1 ? e.images.map((m) => mediaItem(m, 'img')) : [media]
+  return list.map((m) => ({ ...m, alt: m.alt || e.title }))
+}
+export const entryPath = (e) => (e.slug ? `~/projects/${e.slug}` : `~/timeline/${e.id || ''}`)
+
+function mediaRef(item, label) {
+  const ref = el('button', { class: `media-ref media-ref-${item.type}`, type: 'button' })
+  ref.dataset.media = JSON.stringify(item)
+  ref.append(
+    el('span', { class: 'mr-icon', 'aria-hidden': 'true', text: item.type === 'video' ? '▶' : '▣' }),
+    el('span', { class: 'mr-label', text: label }),
+    el('span', { class: 'mr-cap', text: item.title || item.alt || '' }),
+    el('span', { class: 'mr-go', 'aria-hidden': 'true', text: '[view]' })
+  )
+  return ref
+}
+
+export function renderFrame(img, label) {
+  return mediaRef(mediaItem(img, 'img'), label)
+}
+
 export function renderVideoFrame(v, label) {
-  const figure = el('figure', { class: 'frame frame-video' })
-  figure.append(el('span', { class: 'frame-label', 'aria-hidden': 'true', text: label }))
-  const attrs = { src: withBase(v.src) + (v.start ? `#t=${v.start}` : ''), controls: '', preload: 'none', playsinline: '', 'aria-label': v.title }
-  if (v.poster) attrs.poster = withBase(v.poster)
-  if (v.width && v.height) {
-    attrs.width = v.width
-    attrs.height = v.height
-  }
-  figure.append(el('span', { class: 'vid-wrap' }, [el('video', attrs)]))
-  if (v.title) figure.append(el('figcaption', { text: v.title }))
-  return figure
+  return mediaRef(mediaItem(v, 'video'), label)
 }
 
 export function renderProject(p) {
-  const article = el('article', { class: 'project' })
+  const article = el('article', { class: 'project', 'data-path': `~/projects/${p.slug}` })
   article.append(el('h2', { text: p.title }))
   const meta = []
   if (p.year) meta.push(p.year)
@@ -93,15 +113,10 @@ export function renderProject(p) {
   article.append(desc)
 
   const videos = p.videos || []
-  videos.forEach((v, i) => {
-    article.append(renderVideoFrame(v, `vid: ${String(i + 1).padStart(2, '0')} / ${videos.length}`))
-  })
-
-  p.images.forEach((img, i) => {
-    article.append(
-      renderFrame(img, `img: ${String(i + 1).padStart(2, '0')} / ${p.images.length}`, { eager: i === 0 })
-    )
-  })
+  const refs = el('div', { class: 'media-refs' })
+  videos.forEach((v, i) => refs.append(renderVideoFrame(v, `vid ${String(i + 1).padStart(2, '0')}/${String(videos.length).padStart(2, '0')}`)))
+  p.images.forEach((img, i) => refs.append(renderFrame(img, `img ${String(i + 1).padStart(2, '0')}/${String(p.images.length).padStart(2, '0')}`)))
+  if (refs.childNodes.length) article.append(refs)
 
   if (p.links.length) {
     const ul = el('ul', { class: 'links' })
@@ -156,6 +171,10 @@ export function renderTimeline(entries, { back = true } = {}) {
   const item = (e) => {
     // a moment within a role is marked as part of it
     const li = el('li', { class: `tml-item tml-${e.kind}${e.within ? ' tml-within' : ''}` })
+    // the side window (and the 3D timeline behind) follow the entry in focus
+    li.dataset.id = e.id
+    li.dataset.path = entryPath(e)
+    if (entryMedia(e)) li.classList.add('tml-has-media')
     li.append(
       el('span', { class: 'tml-when', text: e.label }),
       el('span', { class: 'tml-kind', text: `[${e.kind}]` }),
@@ -183,7 +202,7 @@ export function renderTimeline(entries, { back = true } = {}) {
 }
 
 export function renderAbout(projects) {
-  const article = el('article', { class: 'project about' })
+  const article = el('article', { class: 'project about', 'data-path': '~/about' })
   article.append(el('h2', { text: 'Karl Steltenpohl' }))
   article.append(el('div', { class: 'meta', text: 'software engineer · vj · maker' }))
   const desc = el('div', { class: 'desc' })
@@ -203,7 +222,7 @@ export function renderAbout(projects) {
   )
   article.append(desc)
   article.append(
-    renderFrame({ src: '/images/profile.jpg', alt: 'Karl Steltenpohl' }, 'img: profile.jpg', { eager: true })
+    el('div', { class: 'media-refs' }, [renderFrame({ src: '/images/profile.jpg', alt: 'Karl Steltenpohl' }, 'img profile.jpg')])
   )
   return article
 }
