@@ -335,6 +335,7 @@
     "within": "the-desire-company",
     "short": "PDP analysis scorer",
     "title": "Built a PDP analysis scorer",
+    "skills": ["LLMs", "Prompt engineering", "RAG"],
     "description": "Built The Desire Company's own scorer for analyzing product detail pages (PDPs)."
   },
   {
@@ -344,6 +345,7 @@
     "within": "the-desire-company",
     "short": "Consumer Voice analysis",
     "title": "Built a Consumer Voice analysis tool",
+    "skills": ["LLMs", "RAG", "Prompt engineering"],
     "description": "Built The Desire Company's own Consumer Voice analysis tool."
   },
   {
@@ -353,6 +355,7 @@
     "within": "the-desire-company",
     "short": "AI Presence analysis",
     "title": "Built AI Presence analysis",
+    "skills": ["LLMs", "Prompt engineering", "RAG"],
     "description": "Built AI Presence analysis at The Desire Company."
   },
   {
@@ -364,7 +367,10 @@
     "title": "Began building our own models for recommendation, ROAS and campaign prediction",
     "skills": [
       "Machine learning",
-      "Recommender systems"
+      "Recommender systems",
+      "Model development",
+      "Fine-tuning",
+      "Model serving"
     ],
     "description": "Began work on The Desire Company's own models for recommendations, return on ad spend (ROAS) and campaign predictions, continuing into 2027."
   },
@@ -375,6 +381,7 @@
     "job": "Director of Engineering",
     "short": "Promoted to Director",
     "title": "Promoted to Director of Engineering",
+    "skills": ["AI governance", "DevSecOps"],
     "description": "After six and a half years as Sr. Full Stack Engineer at The Desire Company, stepped up to lead the engineering team as Director of Engineering."
   },
   {

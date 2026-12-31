@@ -4,7 +4,7 @@
 import {
   siPhp, siMysql, siApache, siLinux, siHtml5, siCss, siJavascript, siDotnet, siDrupal, siLaravel,
   siAngular, siTypescript, siNodedotjs, siJquery, siLess, siGrunt, siGulp, siBower, siThreedotjs,
-  siPython, siVite, siMidi, siModelcontextprotocol, siApachecassandra,
+  siPython, siVite, siMidi, siModelcontextprotocol, siApachecassandra, siDocker,
 } from 'simple-icons'
 import {
   ArrowLeftRight, FileCode, ScrollText, Database, ShoppingCart, Megaphone, Server, Plug, Monitor,
@@ -12,6 +12,8 @@ import {
   TrendingUp, Cloud, CloudCog, BrainCircuit, ChartCandlestick, Box, PenTool, Bug, Search,
   CircuitBoard, Users, Layers, ClipboardCheck, Target, GraduationCap, Palette, Globe,
   Puzzle, Blend, Bot, Pointer, MountainSnow, Tornado, Backpack, Sailboat, Waves, Drum, Store, PencilRuler, Sparkles, Repeat,
+  MessageSquareText, FileSearch, SquareTerminal, SlidersHorizontal, Container, ShieldCheck, Scale,
+  Workflow, ServerCog, FlaskConical,
 } from 'lucide'
 
 // drawn here in lucide's format (stroked 24×24 shapes): lucide has no mark for these
@@ -128,6 +130,17 @@ const ICONS = {
   'Generative AI': Bot,
   'Touchscreen UI': Pointer,
   Vite: siVite,
+  LLMs: MessageSquareText,
+  RAG: FileSearch,
+  'Prompt engineering': SquareTerminal,
+  'Fine-tuning': SlidersHorizontal,
+  ECS: Container,
+  Docker: siDocker,
+  DevSecOps: ShieldCheck,
+  'AI governance': Scale,
+  'CI/CD': Workflow,
+  'Model serving': ServerCog,
+  'Model development': FlaskConical,
   // not skills: the marks on life and peak badges
   Summit: MountainSnow,
   Tornado,
