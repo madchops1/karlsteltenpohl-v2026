@@ -1169,6 +1169,7 @@ async function createTimeline(source, places, offices) {
   // the same way: a round one, in its kind's colour, on the day — and it stays
   // lit, since it is not something you stop having.
   const badges = []
+  let hoverType = null // the type of the tray badge under the pointer
   const tray = $('.tml-tray')
   // hexagonal medallion with the skill's icon, in the skill's colour
   function medallion(ctx, s, hx, hy, R, line) {
@@ -1270,16 +1271,19 @@ async function createTimeline(source, places, offices) {
       chip.hidden = true
       const tip = s.badge
         ? [s.name, s.badge.note, s.entry.label].filter(Boolean).join(' · ')
-        : `${s.name} · since ${Math.floor(s.entry.start)}`
+        : `${s.name} · ${Math.floor(s.entry.start)}`
       chip.setAttribute('aria-label', tip)
       const face = document.createElement('canvas')
       face.width = face.height = 72
       medallion(face.getContext('2d'), s, 36, 36, 33, 3)
       chip.append(face)
-      chip.addEventListener('pointerenter', () => showTip(chip, tip))
-      chip.addEventListener('pointerleave', hideTip)
+      // badges of a type (every summit, every ski trip) share an icon; hovering
+      // one lights them all, in the tray and on the board
+      const type = s.badge ? `badge:${s.badge.icon}` : `skill:${s.name}`
+      chip.addEventListener('pointerenter', () => { showTip(chip, tip); hoverType = type })
+      chip.addEventListener('pointerleave', () => { hideTip(); if (hoverType === type) hoverType = null })
       chip.addEventListener('click', () => goTo(s.entry.d))
-      badges.push({ ...s, mesh, chip, at: Math.min(x, total - 0.5), pop: 0, glow: 0, have: false, state: '' })
+      badges.push({ ...s, type, mesh, chip, at: Math.min(x, total - 0.5), pop: 0, glow: 0, have: false, state: '' })
     }
     // tray order = the order they are earned, so the tray only ever grows at its end
     badges.sort((a, b) => a.at - b.at)
@@ -1333,7 +1337,7 @@ async function createTimeline(source, places, offices) {
       b.mesh.visible = b.pop > 0.01
       if (!b.mesh.visible) continue
       const inUse = b.spans.some(([a, z]) => pos >= a - 0.01 && pos <= z + 0.01)
-      const hot = (b.badge ? f === b.entry : f?.skills.includes(b.name)) ? 1 : 0
+      const hot = (b.type === hoverType || (b.badge ? f === b.entry : f?.skills.includes(b.name))) ? 1 : 0
       b.glow += ((hot ? 1 : inUse ? 0.45 : 0) - b.glow) * ease
       const state = !have ? '' : hot ? 'hot' : inUse ? 'on' : ''
       if (state !== b.state) b.chip.dataset.state = b.state = state
