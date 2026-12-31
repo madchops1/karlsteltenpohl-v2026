@@ -216,3 +216,26 @@ html.flyer-on #ads { display: none; }
 }
 @keyframes ad-scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 
+
+/* ---- the about window (about-pop.js): open on every fresh load, bottom-left,
+   clear of the side window (top-right). Lives outside #ads so `crt off` keeps it. */
+/* top edge level with the terminal's: it is centred, min(780px, 100dvh - 32px) tall */
+.about-pop { left: max(8px, calc((100vw - 960px) / 2 - 240px)); top: max(16px, calc((100dvh - 780px) / 2)); width: 228px; z-index: 905; }
+html.flyer-on .about-pop,
+html.timeline-on .about-pop,
+html.term-min .about-pop { display: none; }
+.ap-photo {
+  margin: 0 0 10px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid rgba(90, 138, 90, 0.35);
+  background: #030503;
+}
+.ap-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.about-pop .ad-actions { margin-top: 10px; }
+.about-pop button.ad-btn { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+@media (max-width: 640px) {
+  .about-pop { left: 6vw; right: 6vw; top: auto; bottom: 4vh; width: auto; }
+  .about-pop .ap-photo { float: left; width: 84px; margin: 0 12px 6px 0; }
+  .about-pop .ad-actions { clear: both; }
+}

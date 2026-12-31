@@ -4,6 +4,7 @@ import { initRouter, commandForPath, withBase } from './router.js'
 import { initBackdrop, startBackdrop, playFlyer } from './backdrop.js'
 import { initBanner3D } from './banner3d.js'
 import { initAds } from './ads.js'
+import { showAboutPop } from './about-pop.js'
 import { initMedia } from './media.js'
 import { typewrite, finishActive } from './typewriter.js'
 
@@ -126,6 +127,7 @@ const boot = () => {
   'requestIdleCallback' in window
     ? requestIdleCallback(start, { timeout: 2500 })
     : setTimeout(start, 1500)
+  setTimeout(showAboutPop, 700) // the about window, on every fresh load
   if (!document.documentElement.classList.contains('crt-off')) {
     initAds() // featured-work popups, held back for the first 30s
   }

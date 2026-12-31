@@ -287,7 +287,7 @@ function close(el) {
   })
 }
 
-function makeDraggable(el, bar) {
+export function makeDraggable(el, bar) {
   let dragging = false
   let sx = 0
   let sy = 0
