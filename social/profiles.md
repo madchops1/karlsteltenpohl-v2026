@@ -52,9 +52,19 @@ Headline (220 max):
 
 > Director of Engineering at The Desire Company | 20 years building software, systems and teams
 
-About, first paragraph (the rest still to rewrite):
+About:
 
 > I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
+>
+> At The Desire Company I lead the engineering team. I joined in 2019 as a senior full stack engineer and have built much of the platform since: the software behind our video production workflow, the algorithm that matches experts to products, a scorer for product detail pages, a Consumer Voice analysis tool and AI Presence analysis. We are now building our own models for recommendations, return on ad spend and campaign prediction.
+>
+> Before that I was Director of Technology at Superfly, where I launched the Bonnaroo and Outside Lands websites and built them to hold up under launch-day traffic. I've been a senior frontend engineer at Oranj and Label Insight, and a full stack engineer at several companies before those. I also founded GoReturnMe, a lost and found startup that won 1st place at the RedEye Big Idea Awards.
+>
+> Outside of work I build VISUALZ, a real-time VJ workstation used by thousands of creators, and the CVJ-1, a touchscreen VJ deck. In 2026 I built Realtime Fetch, a plugin that lets AI tools read live web pages.
+>
+> I work mostly in Python, Node and JavaScript on AWS. I hire, coach and mentor engineers, and I sometimes even edit code now and then :)
+>
+> karlsteltenpohl.com
 
 Banner: reuse x-header.png (it carries no company name; the headline does) (LinkedIn crops to 1584x396; text stays clear)
 Featured: karlsteltenpohl.com and the YouTube channel
