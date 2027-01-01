@@ -1,10 +1,9 @@
 #!/bin/zsh
 # Daily @robotandpuppy run (launchd: ~/Library/LaunchAgents/com.robotandpuppy.daily.plist).
-# Makes today's seek-and-find, posts it to Instagram, and posts yesterday's answer as a Story.
+# Makes today's seek-and-find, posts it to Instagram, and posts every answer still owed (yesterday's, and any bonus puzzles) as Stories.
 cd "$(dirname "$0")" || exit 1
 PY=../.venv/bin/python
 TODAY=$(date +%F)
-YESTERDAY=$(date -v-1d +%F)
 mkdir -p out/logs
 exec >> "out/logs/$TODAY.log" 2>&1
 echo "=== $(date) ==="
@@ -23,4 +22,4 @@ if $PY publish_ig.py --date "$TODAY" --go; then
 else
   notify "Instagram post failed. See out/logs/$TODAY.log"; exit 1
 fi
-$PY publish_ig.py --answer "$YESTERDAY" --go || notify "Answer Story failed. See out/logs/$TODAY.log"
+$PY publish_ig.py --answers-due --go || notify "Answer Story failed. See out/logs/$TODAY.log"

@@ -26,6 +26,9 @@ Reply with JSON only, no prose, matching this shape:
   "gags": ["8 to 12 tiny funny moments happening in the crowd, 3-9 words each"],
   "robot_look": "a hat or headgear plus a held prop that fit the setting, 4-12 words; NEVER clothing, costumes or anything covering his body, which always stays bare",
   "puppy_look": "a small hat, collar or accessory, or what Puppy is doing, that fits the setting, 4-12 words",
+  "robot_color": "the paint color of Robot's box head and body today, taken from the setting's own palette so he blends into the crowd, 2-4 words; NEVER white or grey",
+  "puppy_color": "Puppy's fur color today, taken from the setting's palette so he blends in, 2-5 words; NEVER white, cream or off-white",
+  "pose": "what Robot and Puppy are doing together, a lively full-body action that fits the setting and is different every day (never just standing side by side), with the two of them right next to each other or touching, 8-20 words",
   "caption": "an Instagram caption of 2-3 short sentences inviting people to find Robot and Puppy, with one fitting emoji; no hashtags"
 }
 

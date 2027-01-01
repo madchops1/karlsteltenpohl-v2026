@@ -140,12 +140,23 @@ def answer(date, go):
     print("answer Story posted")
 
 
+def answers_due(go):
+    """Every answer still owed: posts from before today (daily or bonus) with no answer Story yet."""
+    today = dt.date.today().isoformat()
+    for done in sorted(OUT.glob("*/posted.json")):
+        if json.loads(done.read_text())["posted_at"][:10] < today:
+            answer(done.parent.name, go)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--answer", metavar="DATE", help="post that day's answer as a Story instead")
+    ap.add_argument("--answers-due", action="store_true", help="post every answer still owed as Stories")
     ap.add_argument("--go", action="store_true", help="really post (otherwise a dry run)")
     a = ap.parse_args()
+    if a.answers_due:
+        return answers_due(a.go)
     if a.answer:
         return answer(a.answer, a.go)
     day = OUT / a.date
