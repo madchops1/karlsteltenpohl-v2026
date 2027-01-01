@@ -340,6 +340,9 @@ function show(next) {
     const token = ++st.token
     win.hidden = false
     win.classList.remove('mw-off', 'mw-full')
+    // reopened while still closing: that close bows out (its token is stale) and
+    // would leave its wipe's canvas covering the window for good
+    win.querySelectorAll('.ascii-wipe').forEach((c) => c.remove())
     place()
     render(false)
     if (effectsEnabled()) {
