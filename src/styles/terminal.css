@@ -509,4 +509,4 @@ html.banner-pending .mast-home .banner { opacity: 0; }
   padding: 6px 13px;
   font-size: 0.78em;
 }
-.foot-links { display: flex; gap: 2ch; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0.25rem 2ch; }
