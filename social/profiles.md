@@ -1,22 +1,29 @@
 # Profile copy
 
-One voice everywhere: thoughtful engineering, leadership, SaaS and AI, from
-someone who has shipped software since 2006. Art for each platform is in
-out/brand/ (run `banners.py`). Name everywhere: **Karl Steltenpohl**.
-Link everywhere: **https://karlsteltenpohl.com**
+One line everywhere, said plainly in the first person:
 
-## YouTube (@karl.steltenpohl)
+> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
+
+Short form, where the limit is tight:
+
+> Director of Engineering. 20 years building software and teams.
+
+Art for each platform is in out/brand/ (run `banners.py`). Name everywhere:
+**Karl Steltenpohl**. Link everywhere: **https://karlsteltenpohl.com**
+Picture everywhere: the B&W portrait (a face reads at thumbnail size; the ASCII
+avatar does not). ASCII Karl stays in the banners and the shorts.
+
+## YouTube (live handle on 2027-01-01: @karl.steltenpohl9)
 
 Banner: out/brand/youtube-banner.png (2560x1440; text sits in the mobile safe area)
-Picture: out/brand/avatar.png, or the B&W portrait
 
 Description:
 
-> Engineering, leadership, SaaS and AI, from someone who has been shipping software since 2006.
+> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 >
-> I'm Karl Steltenpohl, Director of Engineering at The Desire Company, where I lead the engineering team and build recommendation and analysis systems. On the side I build VISUALZ and the CVJ-1, tools for performing live visuals.
+> At The Desire Company I lead the engineering team and build recommendation and analysis systems. On the side I build VISUALZ and the CVJ-1, tools for performing live visuals.
 >
-> One short a day on how to engineer well, how to lead a team, what building SaaS really takes, and where the industry is going. Ideas over hype.
+> The shorts here are about how to engineer well, how to lead a team, what building SaaS really takes, and where the industry is going.
 >
 > The ASCII me in the shorts is rendered from my portrait, and the voice is AI.
 >
@@ -31,7 +38,7 @@ Header: out/brand/x-header.png (1500x500)
 Name: Karl Steltenpohl
 Bio (160 max):
 
-> Director of Engineering @ The Desire Company. Shipping software since 2006. Engineering, leadership, SaaS & AI, one short a day. Building VISUALZ + CVJ-1.
+> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 
 Location: Denver, CO
 Website: karlsteltenpohl.com
@@ -41,7 +48,11 @@ Pinned: the best short from the first week
 
 Headline (220 max):
 
-> Director of Engineering at The Desire Company | 20 years building software, teams and SaaS | Production AI, recommendation systems | Founder of VISUALZ
+> Director of Engineering at The Desire Company | 20 years building software, systems and teams
+
+About, first paragraph (the rest still to rewrite):
+
+> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 
 Banner: reuse x-header.png (LinkedIn crops to 1584x396; text stays clear)
 Featured: karlsteltenpohl.com and the YouTube channel
@@ -50,14 +61,12 @@ Featured: karlsteltenpohl.com and the YouTube channel
 
 Bio (150 max):
 
-> Director of Engineering. Shipping software since 2006.
-> Engineering, leadership & AI, a short a day.
-> Building VISUALZ + CVJ-1 · Denver
+> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 Link: karlsteltenpohl.com
 
 ## TikTok
 
 Bio (80 max):
 
-> Engineering, leadership & AI. A short a day. Dir. of Engineering, since 2006.
+> Director of Engineering. 20 years building software and teams.
 Link: karlsteltenpohl.com (TikTok shows it after 1,000 followers)

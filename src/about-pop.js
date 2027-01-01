@@ -25,8 +25,8 @@ export function showAboutPop() {
       <div class="ap-photo"><img src="${withBase('/images/profile-sm.jpg')}" alt="Karl Steltenpohl" width="640" height="640" decoding="async"></div>
       <div class="ad-copy">
         <div class="ad-title">Karl Steltenpohl</div>
-        <div class="ad-sub">software engineer · vj · maker</div>
-        <p class="ad-blurb">Director of Engineering at The Desire Company. Twenty years of shipped work, from web platforms to VJ hardware.</p>
+        <div class="ad-sub">director of engineering · vj · maker</div>
+        <p class="ad-blurb">I’m the Director of Engineering at The Desire Company. I’ve spent 20 years building software, systems and teams.</p>
       </div>
       <div class="ad-actions">
         <button class="ad-btn" type="button" data-cmd="about">about</button>

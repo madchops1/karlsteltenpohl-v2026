@@ -138,10 +138,9 @@ export function renderHome(entries) {
     block([
       el('p', {
         text:
-          'Welcome to my site — two decades of software engineering: full-stack, ' +
-          'devsecops, frameworks, fintech, ecommerce, consulting, SAAS, VJ tools and ' +
-          'live-visual hardware, web platforms, creative code, building teams, scaling ' +
-          'AI agents to production, and engineering leadership.',
+          'Welcome to my site. I’m the Director of Engineering at The Desire Company. I’ve spent ' +
+          '20 years building software, systems and teams for startups, agencies and ' +
+          'festivals, and all of it is on the timeline below.',
       }),
     ])
   )
@@ -204,18 +203,19 @@ export function renderTimeline(entries, { back = true } = {}) {
 export function renderAbout(projects) {
   const article = el('article', { class: 'project about', 'data-path': '~/about' })
   article.append(el('h2', { text: 'Karl Steltenpohl' }))
-  article.append(el('div', { class: 'meta', text: 'software engineer · vj · maker' }))
+  article.append(el('div', { class: 'meta', text: 'director of engineering · vj · maker' }))
   const desc = el('div', { class: 'desc' })
   desc.append(
     el('p', {
       text:
-        'Software engineer with two decades of shipped work — from full-stack web ' +
-        'platforms and high-traffic festival sites to financial tools and creative ' +
-        'coding experiments.',
+        'I’m the Director of Engineering at The Desire Company. I’ve spent 20 years building ' +
+        'software, systems and teams for startups, agencies and festivals — from ' +
+        'full-stack web platforms and high-traffic festival sites to financial ' +
+        'tools and creative coding experiments.',
     }),
     el('p', {
       text:
-        'Currently Director of Engineering at The Desire Company, and the maker of ' +
+        'I’m also the maker of ' +
         'VISUALZ, a VJ workstation for live visual performance, and the CVJ-1 VJ deck.',
     }),
     el('p', { text: `This terminal holds ${projects.length} projects — type 'ls' to list them.` })

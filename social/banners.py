@@ -12,8 +12,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import brand
 from ascii_me import AsciiMe
 
-TAGLINE = "// engineering · leadership · saas · ai"
-SUB = "a short every day"
+TAGLINE = "// director of engineering · the desire company"
+SUB = "20 years building software, systems and teams"
 
 
 def _masthead():

@@ -4,7 +4,7 @@
 
 import redirects from './data/redirects.json'
 
-export const SITE_TITLE = 'Karl Steltenpohl — Software Engineer'
+export const SITE_TITLE = 'Karl Steltenpohl — Director of Engineering'
 
 // '/' on the custom domain; '/karlsteltenpohl-v2026/' on the github.io preview
 const BASE = import.meta.env.BASE_URL

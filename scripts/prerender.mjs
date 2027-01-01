@@ -8,7 +8,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 
 const ORIGIN = 'https://karlsteltenpohl.com'
-const SITE_TITLE = 'Karl Steltenpohl — Software Engineer'
+const SITE_TITLE = 'Karl Steltenpohl — Director of Engineering'
 // Served-URL prefix ('' on the custom domain, '/karlsteltenpohl-v2026' on the
 // github.io preview). Canonical/OG/sitemap URLs always use ORIGIN, not BASE.
 const BASE = (process.env.BASE_PATH || '').replace(/\/$/, '')
@@ -98,9 +98,9 @@ function projectHtml(p) {
 
 function homeHtml() {
   return (
-    `${echoHtml('home')}<div class="block"><p>Welcome to my site — two decades of software engineering: full-stack, ` +
-    `devsecops, frameworks, fintech, ecommerce, consulting, SAAS, VJ tools and live-visual hardware, web platforms, ` +
-    `creative code, building teams, scaling AI agents to production, and engineering leadership.</p></div>` +
+    `${echoHtml('home')}<div class="block"><p>Welcome to my site. I’m the Director of Engineering at The Desire Company. I’ve spent ` +
+    `20 years building software, systems and teams for startups, agencies and ` +
+    `festivals, and all of it is on the timeline below.</p></div>` +
     `<div class="hint">type <code>help</code> for commands, <code>ls</code> for a plain list of projects, <code>open &lt;slug&gt;</code> to view one — or just click around.</div>\n` +
     timelineHtml()
   )
@@ -175,7 +175,7 @@ const websiteNode = {
   '@id': WEBSITE_ID,
   url: `${ORIGIN}/`,
   name: 'Karl Steltenpohl',
-  description: 'Portfolio of Karl Steltenpohl, software engineer: two decades of projects.',
+  description: 'Karl Steltenpohl, Director of Engineering: 20 years building software, systems and teams.',
   inLanguage: 'en',
   publisher: { '@id': PERSON_ID },
 }
@@ -361,7 +361,7 @@ for (const p of projects) {
 
 // home: the intro and the whole timeline
 const HOME_DESCRIPTION =
-  "Karl Steltenpohl — software engineer. Two decades of roles, projects and moments on one timeline that builds itself in 3D. Type 'help' to look around."
+  "Karl Steltenpohl is the Director of Engineering at The Desire Company. 20 years building software, systems and teams, on one timeline that builds itself in 3D. Type 'help' to look around."
 await writeFile(
   new URL('index.html', dist),
   stampPage({
