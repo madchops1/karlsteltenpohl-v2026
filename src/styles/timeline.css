@@ -481,6 +481,7 @@ html.crt-off #timeline::after { display: none; }
 .tml-chip.tml-life { --kind: #ff8a5c; }
 .tml-chip.tml-consulting { --kind: #ff6ad5; }
 .tml-chip.tml-education { --kind: #b79bff; }
+.tml-chip.tml-instagram { --kind: #ffd84d; }
 
 .tml-scrub {
   position: relative;

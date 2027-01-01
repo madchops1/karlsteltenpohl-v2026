@@ -28,8 +28,10 @@
 }
 #media-win[hidden], #media-win [hidden] { display: none; }
 #media-win:hover { border-color: rgba(51, 255, 51, 0.55); }
-html.timeline-on #media-win,
+html.timeline-on #media-win:not(.mw-peek),
 html.term-min #media-win { display: none; }
+/* a post pointed at on the full-screen timeline shows over it */
+html.timeline-on #media-win.mw-peek { z-index: 1010; }
 
 .mw-titlebar {
   display: flex;
@@ -126,6 +128,9 @@ html.term-min #media-win { display: none; }
 .mw-k-moment { --kind: #6fe9ff; }
 .mw-k-summit { --kind: #e8f0ff; }
 .mw-k-life { --kind: #ff8a5c; }
+.mw-k-instagram { --kind: #ffd84d; }
+.mw-k-x { --kind: #e7e9ea; }
+.mw-k-instagram .mw-info-desc p, .mw-k-x .mw-info-desc p { white-space: pre-line; overflow-wrap: anywhere; }
 .mw-info-head { display: flex; justify-content: space-between; gap: 1ch; font-size: 0.92em; color: var(--dim); }
 .mw-info-kind { color: var(--kind); text-transform: uppercase; letter-spacing: 0.08em; }
 .mw-info-title {

@@ -6,7 +6,8 @@
 //     scroll (wide screens with a mouse; on touch a tap opens a reference),
 //   - one you hover, focus or click (a click pins it until you close it),
 //   - with nothing in the terminal holding it, wherever the 3D timeline behind
-//     has got to as it plays by itself.
+//     has got to as it plays by itself,
+//   - an Instagram post pointed at on the 3D timeline (a click keeps it up).
 // The terminal's focus is shared (focus.js): the timeline behind it glides to
 // the entry you are looking at, on every screen size.
 // It decodes in through ASCII glyphs, glitches on every swap, and gets eaten by
@@ -18,7 +19,7 @@ import { asciiWipe } from './asciiwipe.js'
 import { glitchReveal, effectsEnabled } from './glitch.js'
 import { entryMedia, entryPath } from './render.js'
 import { withBase } from './router.js'
-import { getFocus, onFocus, setFocus } from './focus.js'
+import { getFocus, onFocus, onPeek, setFocus } from './focus.js'
 
 const IN_MS = 520
 const OUT_MS = 320
@@ -42,10 +43,13 @@ const st = {
   dismissed: '', // a list the user closed: not shown again by scrolling/hover
   quiet: false, // closed while following the timeline: stop following it until you look at an entry
   engaged: false, // the visitor has scrolled or pointed: list entries count as focus from then on
-  hover: null, // a timeline entry being previewed
+  hover: null, // a timeline entry being previewed (or PEEK)
+  peekPin: false, // the post on show was clicked: it stays until closed
   hideTimer: 0,
   token: 0, // bumps on every open/close so stale transitions bow out
 }
+
+const PEEK = {} // st.hover while a post on the 3D timeline is what is pointed at
 
 const autoScan = () => window.matchMedia('(min-width: 641px) and (pointer: fine)').matches
 
@@ -87,7 +91,10 @@ export function initMedia(terminal, { entries = [] } = {}) {
   }
   term.scroller.addEventListener('scroll', onScroll, { passive: true })
   // only a scroll the visitor made puts list entries in focus (not the boot's)
-  const engage = () => { st.engaged = true }
+  const engage = () => {
+    st.engaged = true
+    if (st.hover === PEEK && st.peekPin) st.hover = null // back in the terminal: a kept post lets go
+  }
   for (const type of ['wheel', 'touchmove', 'pointerdown']) term.scroller.addEventListener(type, engage, { passive: true })
   term.scroller.addEventListener('keydown', (e) => { if (/^(Page|Arrow|Home|End| )/.test(e.key)) engage() })
   // new output (or a cleared screen) changes what is in view
@@ -106,6 +113,20 @@ export function initMedia(terminal, { entries = [] } = {}) {
     if (source !== 'timeline') return
     if (id) followTimeline(id)
     else if (st.open && st.from === 'timeline') hide() // the timeline went away
+  })
+  // a post pointed at on the 3D timeline: up while the pointer is on it
+  onPeek(({ item, pin }) => {
+    if (!item) {
+      if (st.hover === PEEK && !st.peekPin) {
+        st.hover = null
+        settle()
+      }
+      return
+    }
+    st.hover = PEEK
+    st.peekPin = pin
+    if (pin) st.gesture = true // a click: its video may play with sound
+    show({ key: `peek:${item.id}`, list: item.media, index: 0, title: item.path, refs: null, entry: item.entry, from: 'timeline' })
   })
 }
 
@@ -285,7 +306,8 @@ function build() {
   }
   win.querySelector('.tl-close').addEventListener('click', () => {
     st.dismissed = st.key
-    if (st.from === 'timeline') st.quiet = true // and stop following the timeline
+    if (st.hover === PEEK) st.hover = null
+    else if (st.from === 'timeline') st.quiet = true // and stop following the timeline
     st.pinned = false
     hide()
   })
@@ -392,6 +414,7 @@ function render(swap) {
   const n = st.list.length
   ui.title.textContent = `${st.title}${n > 1 ? ` — ${String(st.index + 1).padStart(2, '0')}/${String(n).padStart(2, '0')}` : ''}`
   win.classList.toggle('mw-has-info', !!st.entry)
+  win.classList.toggle('mw-peek', st.key.startsWith('peek:')) // shown over the full-screen timeline too
   markItem(st.entry)
   win.classList.toggle('mw-no-media', !item)
   renderInfo(st.entry)
@@ -547,6 +570,16 @@ function place() {
   const vw = window.innerWidth
   const vh = window.innerHeight
   if (vw <= 640) return // CSS handles phones
+  if (document.documentElement.classList.contains('timeline-on')) {
+    // over the full-screen timeline (a post pointed at): top right, clear of
+    // the contact sheet along the bottom that the pointer is on
+    const max = Math.max(220, Math.round(vh * 0.6))
+    s.width = '400px'
+    s.right = s.top = '16px'
+    s.maxHeight = `${max}px`
+    s.setProperty('--mw-media-max', `${Math.round(max * 0.6)}px`)
+    return
+  }
   const r = document.getElementById('term-window')?.getBoundingClientRect()
   const gap = 16
   let top = gap

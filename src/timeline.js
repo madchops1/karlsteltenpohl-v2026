@@ -12,7 +12,9 @@
 // right has not happened yet — so moving through the years grows the picture,
 // while the readout (year, current title, running totals) and the cumulative
 // line on the back wall keep score. Scroll / drag / arrow keys move through
-// time; the scrubber jumps.
+// time; the scrubber jumps. Along the near edge lies a contact sheet of every
+// Instagram post, each standing at its date: point at one and the side window
+// (media.js) shows it, video and all.
 //
 // Loaded on demand: the site's background behind the terminal, and full-screen
 // over it when you click in.
@@ -25,8 +27,9 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { mesh as topoMesh } from 'topojson-client'
 import landTopo from 'world-atlas/land-110m.json'
 import { withBase } from './router.js'
-import { STORY_START } from './timeline-data.js'
-import { getFocus, onFocus, setFocus } from './focus.js'
+import { STORY_START, parseDate } from './timeline-data.js'
+import { getFocus, onFocus, setFocus, setPeek } from './focus.js'
+import instagram from './data/instagram.json'
 import { drawSkillIcon, skillColor } from './skill-icons.js'
 import { createSkyline, peakInBackdrop } from './skyline.js'
 import './styles/timeline.css'
@@ -64,6 +67,13 @@ const CARD_RISE = [1.5, 5.9] // post heights; they alternate so close dates do n
 const PEAK_R = 5 // a summit is a mountain on the board: its footprint…
 const PEAK_GAP = 5.6 // …how far apart peaks climbed close together stand, so they join into a range…
 const peakHeight = (ft) => 4.6 + (clamp(ft, 14000, 14440) - 14000) / 110 // …and how tall, from its elevation
+const IG_T = 3 // an Instagram post's tile on the contact sheet…
+const IG_GAP = 0.25 // …the space between two in a row…
+const IG_PITCH = 3.3 // …between rows…
+const IG_ROWS = 2 // …how many rows an account's lane may use (a busy week spills to the right)…
+const IG_LANE_GAP = 1.8 // …the space between two accounts' lanes…
+const IG_LEAN = 0.95 // …and how far up off the floor a tile leans, to face the camera
+const IG_HEX = '#ffd84d'
 const POINT_KINDS = ['moment', 'summit', 'life'] // drawn as a sliver with a caption when they have no duration
 
 const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
@@ -663,6 +673,162 @@ async function createTimeline(source, places, offices) {
   ghost.visible = false
   scene.add(ghost)
 
+  // --- Social posts (Instagram, X): a contact sheet along the near edge. Every post is a tile
+  // cut from one atlas texture (social/instagram_timeline.py), all in a single
+  // mesh ordered by date, so "built up to the playhead" is just a draw range.
+  let gramOn = true
+  let hoverPost = null
+  const gram = (() => {
+    const A = instagram.atlas
+    const list = (instagram.posts || [])
+      .map((p) => ({ ...p, at: clamp(X(parseDate(p.date) ?? NaN), 0, total) }))
+      .filter((p) => Number.isFinite(p.at))
+      .sort((a, b) => a.at - b.at)
+    if (!list.length || !A) return null
+    const uvOf = (tile) => {
+      const c = tile % A.cols
+      const r = Math.floor(tile / A.cols)
+      const e = 0.5 / A.tile // half a pixel in, so a neighbour never bleeds
+      return [(c + e) / A.cols, (c + 1 - e) / A.cols, 1 - (r + 1 - e) / A.rows, 1 - (r + e) / A.rows] // u0 u1 v0 v1
+    }
+    // a lane to each account, oldest account nearest the timeline; within its lane
+    // a post takes the row that puts it nearest its date
+    const site = (p) => (p.source === 'x' ? 'x' : 'instagram')
+    const lanes = new Map()
+    for (const p of list) {
+      const key = `${site(p)}/${p.account}`
+      let lane = lanes.get(key)
+      if (!lane) lanes.set(key, (lane = { first: p, rows: 0, rowEnd: new Array(IG_ROWS).fill(-Infinity) }))
+      const { rowEnd } = lane
+      let row = 0
+      for (let r = 1; r < IG_ROWS; r++) if (Math.max(p.at, rowEnd[r]) < Math.max(p.at, rowEnd[row]) - 1e-6) row = r
+      p.x = Math.max(p.at, rowEnd[row])
+      p.row = row
+      p.lane = lane
+      rowEnd[row] = p.x + IG_T + IG_GAP
+      lane.rows = Math.max(lane.rows, row + 1)
+    }
+    let depth = 0
+    for (const lane of lanes.values()) {
+      lane.z = depth
+      depth += lane.rows * IG_PITCH + IG_LANE_GAP
+    }
+    depth += 2 - IG_LANE_GAP
+    const up = IG_T * Math.sin(IG_LEAN)
+    const back = IG_T * Math.cos(IG_LEAN)
+    const xyz = new Float32Array(list.length * 18)
+    const uvs = new Float32Array(list.length * 12)
+    list.forEach((p, i) => {
+      p.z = p.lane.z + p.row * IG_PITCH
+      const [u0, u1, v0, v1] = uvOf(p.tile)
+      const x1 = p.x + IG_T
+      xyz.set([p.x, 0, p.z, x1, 0, p.z, x1, up, p.z - back, p.x, 0, p.z, x1, up, p.z - back, p.x, up, p.z - back], i * 18)
+      uvs.set([u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1], i * 12)
+    })
+    const tex = new THREE.TextureLoader().load(withBase(A.src))
+    tex.colorSpace = THREE.SRGBColorSpace
+    tex.anisotropy = 8
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.BufferAttribute(xyz, 3))
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2))
+    geo.setDrawRange(0, 0)
+    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false })
+    mat.color.setScalar(0.55) // under the bloom's threshold; the one pointed at is lit
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.frustumCulled = false
+    // the one pointed at: the same tile, larger and lit, with a frame
+    const hotGeo = new THREE.PlaneGeometry(IG_T, IG_T)
+    hotGeo.translate(0, IG_T / 2, 0)
+    const hot = new THREE.Group()
+    const hotFace = new THREE.Mesh(hotGeo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, toneMapped: false }))
+    const hotFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(hotGeo),
+      new THREE.LineBasicMaterial({ color: new THREE.Color(IG_HEX).multiplyScalar(1.6), toneMapped: false })
+    )
+    hot.add(hotFace, hotFrame)
+    hot.rotation.x = -(Math.PI / 2 - IG_LEAN)
+    hot.visible = false
+    const group = new THREE.Group()
+    group.position.y = 0.06
+    group.visible = false
+    group.add(mesh, hot)
+    // each lane is named where it starts
+    for (const lane of lanes.values()) {
+      const tag = makeLabel(`@${lane.first.account}${site(lane.first) === 'x' ? ' · x' : ''}`, { color: IG_HEX })
+      tag.scale.setScalar(1.5)
+      tag.rotation.x = -(Math.PI / 2 - IG_LEAN)
+      tag.position.set(lane.first.x - tag.userData.w * 1.5 - 0.8, 0.02, lane.z)
+      tag.position.y += 0.75 * Math.sin(IG_LEAN)
+      tag.position.z -= 0.75 * Math.cos(IG_LEAN)
+      tag.visible = false
+      lane.tag = tag
+      group.add(tag)
+    }
+    scene.add(group)
+    const when = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+    // what the side window is handed for a post
+    const peekOf = (p) => (p.peek ??= {
+      id: `${site(p)}-${p.id}`,
+      path: `~/${site(p)}/${p.account}`,
+      media: p.media.map((m) => ({
+        ...m,
+        src: withBase(m.src),
+        ...(m.poster && { poster: withBase(m.poster) }),
+        alt: `@${p.account} · ${when(p.date)}`,
+      })),
+      entry: {
+        id: `${site(p)}-${p.id}`,
+        kind: site(p),
+        label: when(p.date),
+        title: `@${p.account}`,
+        fullTitle: `@${p.account}`,
+        description: p.caption || '',
+        links: [{ label: site(p) === 'x' ? 'view on x.com' : 'view on instagram', url: p.url }],
+        skills: [],
+      },
+    })
+    let shown = 0
+    let lit = null // the post the lit tile is showing
+    let glow = 0
+    return {
+      list,
+      mesh,
+      peekOf,
+      depth,
+      get shown() { return shown },
+      update(ease) {
+        shown = 0
+        while (shown < list.length && list[shown].at <= pos + 0.01) shown++
+        geo.setDrawRange(0, shown * 6)
+        group.visible = gramOn && shown > 0
+        group.position.z = edge.front - depth + 3.2
+        for (const lane of lanes.values()) lane.tag.visible = lane.first.at <= pos + 0.01
+        if (hoverPost && (!group.visible || hoverPost.at > pos + 0.01)) setHoverPost(null) // not built (any more)
+        if (hoverPost && hoverPost !== lit) {
+          lit = hoverPost
+          const [u0, u1, v0, v1] = uvOf(lit.tile)
+          hotGeo.attributes.uv.array.set([u0, v1, u1, v1, u0, v0, u1, v0])
+          hotGeo.attributes.uv.needsUpdate = true
+          hot.position.set(lit.x + IG_T / 2, 0.02, lit.z + 0.05)
+          glow = Math.min(glow, 0.35)
+        }
+        glow += ((hoverPost ? 1 : 0) - glow) * ease
+        hot.visible = !!lit && glow > 0.02
+        hot.scale.setScalar(1 + 1.2 * glow)
+      },
+    }
+  })()
+  function setHoverPost(p) {
+    if (p === hoverPost) return
+    hoverPost = p
+    setPeek(p ? gram.peekOf(p) : null)
+  }
+  // a click keeps the post up in the side window (and gives its video sound)
+  function pinPost(p) {
+    hoverPost = p
+    setPeek(gram.peekOf(p), { pin: true })
+  }
+
   // --- back wall: running count of everything started so far ---
   const STEP_H = 0.5
   const chart = (() => {
@@ -944,6 +1110,18 @@ async function createTimeline(source, places, offices) {
       stops = entries.filter((e) => enabled.has(e.kind))
       for (const e of entries) e.dot.hidden = !enabled.has(e.kind)
       focused = undefined // re-evaluate the panel
+    })
+    filtersEl.append(b)
+  }
+  if (gram) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'tml-chip tml-instagram'
+    b.setAttribute('aria-pressed', 'true')
+    b.textContent = `social ${gram.list.length}`
+    b.addEventListener('click', () => {
+      gramOn = !gramOn
+      b.setAttribute('aria-pressed', String(gramOn))
     })
     filtersEl.append(b)
   }
@@ -1405,6 +1583,7 @@ async function createTimeline(source, places, offices) {
       goal.right = Math.max(goal.right, end)
     }
     for (const b of badges) if (b.have) goal.front = Math.max(goal.front, b.mesh.position.z + 4)
+    if (gram?.shown && gramOn) goal.front += gram.depth // the contact sheet lies beyond all of it
     // (and the whole of the block in focus: its outline shows where it ends)
     goal.right = Math.min(X_MAX, Math.max(goal.right, pos, f && !f.present ? f.x1 : -Infinity) + YEAR_W * 1.5)
     const k = 1 - Math.exp(-dt * (reduceMotion ? 30 : 2.5))
@@ -1433,7 +1612,7 @@ async function createTimeline(source, places, offices) {
       // (as the background there is no panel to read: it just keeps building, and loops)
       // as the background the side window shows each stop: long enough to glance at
       const dwell = !api.full ? (focused ? clamp(4 + focused.description.length / 80, 5, 9) : 2.4) : focused ? clamp(3.5 + focused.description.length / 28, 5, 16) : 2
-      if (!panel.matches(':hover')) playT += dt
+      if (!panel.matches(':hover') && !hoverPost) playT += dt // (nor while a post is being looked at)
       if (playT > dwell) {
         playT = 0
         if (!step(1, { user: false })) {
@@ -1613,6 +1792,7 @@ async function createTimeline(source, places, offices) {
     }
 
     fitBoard(dt, f)
+    gram?.update(ease)
     skyline.update({ pos, dt, now, mainCamera: camera, focus: f, back: edge.back })
     globe?.update(now, f, ease)
     readout(f)
@@ -1641,6 +1821,15 @@ async function createTimeline(source, places, offices) {
     })
     return hit ? hit.object.userData.entry : null
   }
+  // the Instagram post under the pointer (two triangles to a tile)
+  function pickPost(ev) {
+    if (!gram || !gramOn || !gram.shown) return null
+    const r = canvas.getBoundingClientRect()
+    ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1)
+    ray.setFromCamera(ndc, camera)
+    const hit = ray.intersectObject(gram.mesh, false)[0]
+    return hit ? gram.list[hit.faceIndex >> 1] : null
+  }
   let drag = null
   function onPointerDown(ev) {
     if (ev.button > 0 || !api.full) return // a click on the background expands it (see the root listener)
@@ -1660,7 +1849,9 @@ async function createTimeline(source, places, offices) {
       drag.x = ev.clientX
       if (drag.moved > 6) goTo(target + dx * rig.pxToWorld * rig.zoom)
     } else if (ev.pointerType === 'mouse') {
-      canvas.style.cursor = !api.full || pick(ev) ? 'pointer' : 'grab'
+      const post = pickPost(ev)
+      setHoverPost(post)
+      canvas.style.cursor = post || !api.full || pick(ev) ? 'pointer' : 'grab'
     }
   }
   function onPointerUp(ev) {
@@ -1668,6 +1859,8 @@ async function createTimeline(source, places, offices) {
     const wasClick = drag.moved <= 6
     drag = null
     if (wasClick) {
+      const post = pickPost(ev)
+      if (post) return pinPost(post)
       const e = pick(ev)
       if (e) goTo(e.d)
     }
@@ -1710,6 +1903,7 @@ async function createTimeline(source, places, offices) {
   canvas.addEventListener('pointermove', onPointerMove)
   canvas.addEventListener('pointerup', onPointerUp)
   canvas.addEventListener('pointercancel', () => { drag = null })
+  canvas.addEventListener('pointerleave', () => setHoverPost(null))
   playBtn.addEventListener('click', () => {
     setPlaying(!playing)
     if (playing) step(1, { user: false })
@@ -1721,8 +1915,12 @@ async function createTimeline(source, places, offices) {
   // just shrank it bubbles up here too, and must not expand it again)
   let armed = false
   root.addEventListener('pointerdown', () => { armed = api.open && !api.full })
-  root.addEventListener('click', () => {
-    if (armed && api.open && !api.full) setFull(true)
+  root.addEventListener('click', (ev) => {
+    if (armed && api.open && !api.full) {
+      // (a click on a post keeps it up in the side window instead)
+      const post = ev.target === canvas ? pickPost(ev) : null
+      post ? pinPost(post) : setFull(true)
+    }
     armed = false
   })
   // keep Tab inside the dialog (only while it fills the screen)

@@ -21,3 +21,16 @@ export function onFocus(fn) {
   subs.add(fn)
   return () => subs.delete(fn)
 }
+
+// A second, lighter channel: something pointed at on the 3D timeline that is
+// not a timeline entry (an Instagram post). The side window shows it while it
+// is pointed at; `pin` (a click) keeps it up until it is closed. null lets go.
+//   item: { id, path, media: [{ type, src, poster?, alt? }], entry: { kind, label, title, description, links } }
+const peekSubs = new Set()
+export function setPeek(item, { pin = false } = {}) {
+  for (const fn of peekSubs) fn({ item: item || null, pin })
+}
+export function onPeek(fn) {
+  peekSubs.add(fn)
+  return () => peekSubs.delete(fn)
+}
