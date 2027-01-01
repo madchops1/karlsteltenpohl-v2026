@@ -1,4 +1,7 @@
-# FRAME RATE — Episode 001: Frame Rate
+# [SHOW NAME] — Episode 001: [TITLE]
+
+Topic script, not the final wording: talk from it. The recording transcript becomes the
+final (`transcript.md`); titles, descriptions and clips come from that.
 
 Theme: **budgets.** Every system, from a game engine to a team to a company to maybe the universe,
 runs on a fixed budget, and the interesting decisions are about where not to spend it.
@@ -6,7 +9,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ---
 
-## 0. Cold open (verbatim, ~1 min)  [CLIP]
+## 0. Cold open (drafted, ~1 min)  [CLIP]
 
 > There's a number in physics called the Planck time. It's about five times ten to the minus
 > forty-four seconds. It's the shortest slice of time our physics can say anything about.
@@ -22,21 +25,21 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 >
 > *(beat)*
 >
-> This is Frame Rate.
+> This is [SHOW NAME].
 
 *[Theme in]*
 
 ---
 
-## 1. Boot (verbatim, ~2 min)
+## 1. Boot (drafted, ~2 min)
 
 > Hey, I'm Karl Steltenpohl. I've been building software for over twenty years: festival sites
 > that had to survive launch day, a real-time visuals engine for live shows, and these days I lead
 > an engineering team building with AI every single day.
 >
-> This is the first episode of a weekly show about engineering, systems, AI, and the machinery
-> underneath all of it. Some weeks that's code. Some weeks it's economics or physics. It's always
-> going to be about how things actually work.
+> This is the first episode of a weekly show about engineering, systems, AI, music, and the
+> machinery underneath all of it. Some weeks that's code. Some weeks it's sound and light, or
+> economics, or physics. It's always going to be about how things actually work.
 >
 > Every episode has the same shape. I'll start with the Changelog: what I shipped or broke this
 > week. Then a Deep Dive on one idea. Then The Bill, where we talk about what all this costs.
@@ -53,7 +56,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ## 2. Changelog: twelve releases in one sprint (~8 min)
 
-**Opener (verbatim):**
+**Opener (drafted):**
 > Our last sprint was planned for two weeks. By the end of it we'd shipped twelve releases, we were
 > heading for fourteen, and the sprint still wasn't closed.
 
@@ -86,7 +89,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 - **The rule I'd give any lead:** if a tool integration has no end-to-end test, it isn't done. It's
   a demo.
 
-**Transition (verbatim):**
+**Transition (drafted):**
 > All of that is about a budget: hours in a sprint, attention in a review. But the purest version
 > of that problem I know isn't in a sprint. It's in a game engine.
 
@@ -94,7 +97,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ## 3. Deep Dive: the frame budget (~15 min)
 
-**Opener (verbatim):**
+**Opener (drafted):**
 > At sixty frames a second, a game gets sixteen point seven milliseconds to do everything: read
 > your input, move every object, run the physics, light the scene, and draw it. Miss that budget
 > and you feel it right away as a stutter. So games are the best teachers I know for one skill:
@@ -125,7 +128,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 - **Why every engineer should build a game once,** even if you only ship web apps. It's the only
   environment where the budget is visible sixty times a second.
 
-**Transition (verbatim):**
+**Transition (drafted):**
 > A frame has a budget measured in milliseconds. This year, the budget that changed the most for
 > engineers wasn't time. It was money: specifically, what it costs to think with a machine.
 
@@ -133,7 +136,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ## 4. The Bill: local models vs. the subscription (~10 min)
 
-**Opener (verbatim):**
+**Opener (drafted):**
 > Right now a lot of us pay a monthly subscription to rent intelligence. And every few months an
 > open model shows up that you can download and run at home. So: should you? And what happens to
 > the subscription business when you can?
@@ -165,7 +168,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
   and supply limits can push them up. The honest answer is that both forces are real, and the
   price you pay depends on which one is winning that quarter.
 
-**Transition (verbatim):**
+**Transition (drafted):**
 > So far everything has had a budget we can measure: milliseconds, releases, kilowatt-hours. For
 > the last part I want to ask about a budget nobody can measure.
 
@@ -173,7 +176,7 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ## 5. Root Access: does experience have a frame rate? (~7 min)
 
-**Opener (verbatim):**
+**Opener (drafted):**
 > Back to the cold open. This part is a thought experiment, not physics, and I'll be clear about
 > which is which.
 
@@ -197,13 +200,13 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 - **Say "I don't know" out loud.** The point isn't to believe it. It's that thinking about systems
   as budgets gives you a new angle on one of the oldest questions there is.
 
-**Transition (verbatim):**
+**Transition (drafted):**
 > Which brings me to your homework. Because one of these questions you can actually go and test
 > this week.
 
 ---
 
-## 6. Homework (verbatim, ~1 min)
+## 6. Homework (drafted, ~1 min)
 
 > Download an open model and run it on your own machine this week. Tools like Ollama or LM Studio
 > make it a ten-minute job. Pick the biggest one your hardware can actually hold, give it a real
@@ -215,9 +218,9 @@ Target: ~40 min · Sources: `inbox/2026-12-31-tech-stand.md`, `../../../about.md
 
 ---
 
-## 7. Shutdown (verbatim, ~30 s)
+## 7. Shutdown (drafted, ~30 s)
 
-> That's Frame Rate, episode one. If this was useful, subscribe. There's a new episode every week,
+> That's [SHOW NAME], episode one. If this was useful, subscribe. There's a new episode every week,
 > and a short every day in between. Everything else I'm building is at karlsteltenpohl.com.
 >
 > Next week: [FILL: next week's theme].

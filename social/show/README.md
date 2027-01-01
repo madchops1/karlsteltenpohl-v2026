@@ -1,15 +1,10 @@
-# FRAME RATE — the show
+# [SHOW NAME] — the show
 
-Working title. Alternatives if it's taken or doesn't fit: *Tick Rate*, *Root Access*, *Render Budget*.
-Check YouTube, Spotify and Apple Podcasts for conflicts before the first upload.
+No name yet. Scripts say `[SHOW NAME]` until there is one; check YouTube, Spotify and Apple
+Podcasts for conflicts before the first upload.
 
-**One line:** Long conversations about engineering, systems, AI and the machinery underneath
-everything, from someone who has been building software for over 20 years.
-
-**Why "Frame Rate":** every system runs on a budget. A game has 16 milliseconds to draw a frame, a
-team has two weeks to close a sprint, a company has a monthly bill for its models, and maybe the
-universe has a smallest tick of time. The show is about what gets rendered, what gets skipped,
-and who decides.
+**One line:** Long conversations about engineering, systems, AI, music and the machinery
+underneath everything, from someone who has been building software for over 20 years.
 
 ## The show
 
@@ -17,10 +12,12 @@ and who decides.
 - **Cadence:** one episode a week. The week's daily shorts tee it up; clips from the episode feed the
   next week's shorts.
 - **Length:** 35 to 50 minutes. Long enough to think out loud, short enough to finish on a commute.
+- **Scope:** engineering, systems, AI, tech and music (live visuals, audio, the tools and the craft),
+  plus anything else looked at as a system.
 - **Tone:** calm, curious, first principles. Say "I don't know" out loud. Steelman the other side.
   Specific beats general: a real number, a real bug, a real decision. No hype, no outrage bait.
-- **What it isn't:** politics, culture-war takes or gossip. Off-topic is fine when it's a system
-  (economics, energy, physics, biology) looked at the way an engineer looks at one.
+- **What it isn't:** politics, culture-war takes or gossip. Other subjects are welcome when they're
+  looked at as a system (economics, energy, physics, biology), the way an engineer looks at one.
 
 ## Segments (same order every week)
 
@@ -40,23 +37,26 @@ instead of a list of topics.
 
 ## The week
 
+We're in writing mode until you record: the script is a topic script, and the recording is the
+final wording.
+
 | Day | What happens |
 |-----|--------------|
-| Mon–Thu | Drop anything into `episodes/NNN-slug/inbox/`: meeting transcripts, voice memos, links, screenshots, notes. Say "add to the show" and it gets folded into `notes.md`. |
-| Thu | Pick the theme and the Deep Dive. Outline the script from `TEMPLATE/script.md`. |
-| Fri | Tighten the script, clear every `[CHECK]`, fill every `[STORY]`. |
-| Sat/Sun | Record. Mark the timestamps of clip-worthy moments. |
-| Following week | The episode goes out; `[CLIP]` moments become shorts. |
+| Mon–Thu | Drop anything into `episodes/NNN/inbox/`: meeting transcripts, voice memos, links, screenshots, notes. Say "add to the show" and it gets folded into `notes.md` and the script. |
+| Thu–Fri | Shape the topic script: theme, segment order, beats, the few lines worth landing. Clear every `[CHECK]`, note what goes in each `[STORY]`. |
+| Sat/Sun | Record, talking from the script. |
+| After recording | The transcript goes in `episodes/NNN/transcript.md`. That is the episode. Title, description, chapters and `[CLIP]` shorts are written from it, not from the script. |
 
 ## Script conventions
 
-- Written word for word: the cold open, Boot, segment openers, transitions and Shutdown. Those need
-  to be tight.
-- Everything else is **beats**: the point, the key line, the example. Talk it, don't read it.
+- The script is a guide to talk from, not something to read: segment order, beats, examples, and a
+  few drafted lines (cold open, transitions, sign-off) you can use or ignore.
+- No show or episode title yet: `[SHOW NAME]` and `[TITLE]` stay until they're picked, usually
+  after the recording shows what the episode turned out to be about.
 - `[STORY: …]` — a slot for your own experience. Only you can fill it; the script never makes up
   your past.
 - `[CHECK]` — a fact to verify before recording.
-- `[CLIP]` — a moment built to stand alone as a short.
+- `[CLIP]` — a moment likely to stand alone as a short; confirmed against the transcript.
 - Facts about Karl come from `../about.md` only. Inbox material names teammates and internal work:
   never say names, ticket numbers or the company's internal details on air without asking them.
 

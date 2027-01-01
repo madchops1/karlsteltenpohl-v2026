@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episode 001 navigator</title>
+<meta name="claude:search" content="A recording navigator for a long-form podcast episode: a flow map of segments and their beats across the top, the current talking point in large type, a preview of what comes next, a run timer against each segment's target, and a clip marker that logs timestamps. Driven from the keyboard while recording. Green-on-black terminal look, like an idea teleprompter or a show rundown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e0a;--raised:#111a11;--line:#1f331f;--ink:#c8ffc8;--acc:#33ff33;--dim:#5a8a5a;--amber:#ffb000;--cyan:#5fd7ff;--red:#ff6b5f;--fs:1}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:focus-visible,.node:focus-visible,.beat:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px max(2vw,16px);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;font-weight:600;margin:0;color:var(--dim)}
+header h1 b{color:var(--acc)}
+.clock{font-size:34px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.seg-clock{font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.seg-clock.over{color:var(--amber)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.bar{height:4px;background:var(--line)}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+/* flow map */
+.map{overflow-x:auto;padding:14px max(2vw,16px) 10px;border-bottom:1px solid var(--line)}
+.chain{display:flex;align-items:flex-start;gap:0;width:max-content}
+.col{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.node{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--raised);cursor:pointer;min-width:132px;text-align:left;min-height:44px}
+.node small{color:var(--dim);font-size:13px}
+.node.cur{border-color:var(--acc);box-shadow:0 0 18px #33ff3340}
+.node.done{opacity:.55}
+.node.detour{border-style:dashed}
+.link{width:22px;height:1px;background:var(--line);margin-top:26px;flex:none}
+.dots{display:flex;gap:4px;flex-wrap:wrap;max-width:150px}
+.dots i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+.dots i.seen{background:var(--dim)}.dots i.here{background:var(--acc)}
+.dots i.story{box-shadow:inset 0 0 0 2px var(--amber)}.dots i.clip{box-shadow:inset 0 0 0 2px var(--cyan)}
+/* stage */
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+.stage{padding:clamp(20px,4vw,56px) max(4vw,16px);display:flex;flex-direction:column;gap:18px;overflow:auto}
+.crumb{color:var(--dim);font-size:14px}
+.kind{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;margin-right:8px}
+.k-say{color:var(--acc)}.k-beat{color:var(--ink)}.k-story{color:var(--amber)}.k-clip{color:var(--cyan)}.k-turn{color:var(--dim)}.k-check{color:var(--red)}
+.head{font-size:calc(46px*var(--fs));line-height:1.08;font-weight:800;margin:0;color:var(--ink)}
+.body{font-size:calc(25px*var(--fs));line-height:1.45;max-width:38em;margin:0}
+.line{font-size:calc(28px*var(--fs));line-height:1.35;color:var(--acc);border-left:3px solid var(--acc);padding-left:18px;margin:0;max-width:34em}
+.flag{color:var(--red);font-size:calc(17px*var(--fs))}
+.next{margin-top:auto;padding-top:18px;border-top:1px dashed var(--line);color:var(--dim);font-size:calc(19px*var(--fs))}
+.next b{color:var(--ink);font-weight:600}
+/* rail */
+aside{border-left:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:18px}
+aside h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 8px}
+.beat{display:block;width:100%;text-align:left;padding:8px 10px;margin-bottom:4px;border-radius:8px;border:1px solid transparent;background:none;min-height:44px;font-size:14px;line-height:1.35}
+.beat.cur{border-color:var(--acc);background:var(--raised)}
+.beat.seen{color:var(--dim)}
+.beat span{font-size:12px;margin-right:6px}
+.marks{font-size:14px;color:var(--ink)}
+.marks li{margin-bottom:6px}.marks time{color:var(--cyan);margin-right:6px}
+.keys{font-size:13px;color:var(--dim);line-height:1.7}
+kbd{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+body.focus .map,body.focus aside{display:none}body.focus main{grid-template-columns:1fr}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}.head{font-size:calc(34px*var(--fs))}.body{font-size:calc(20px*var(--fs))}.line{font-size:calc(22px*var(--fs))}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1><b>$</b> episode 001 · topic script</h1>
+  <div class="clock" id="clock">00:00</div>
+  <div class="seg-clock" id="segclock">segment 0:00 / 1:00</div>
+  <div class="tools">
+    <button id="run" title="Start or pause the timer (T)">Start</button>
+    <button id="mark" title="Mark a clip moment (M)">Mark clip</button>
+    <button id="smaller" title="Smaller text (-)">A−</button>
+    <button id="bigger" title="Bigger text (+)">A+</button>
+    <button id="focus" title="Hide the map and rail (F)">Focus</button>
+    <button id="reset" title="Reset timer, position and marks">Reset</button>
+  </div>
+</header>
+<div class="bar"><i id="prog"></i></div>
+<nav class="map" aria-label="Episode flow"><div class="chain" id="chain"></div></nav>
+<main>
+  <section class="stage" id="stage" aria-live="polite"></section>
+  <aside>
+    <div><h2 id="railtitle">Beats</h2><div id="beats"></div></div>
+    <div><h2>Clip marks</h2><ol class="marks" id="marks"></ol><button id="copy">Copy marks</button></div>
+    <div class="keys">
+      <kbd>→</kbd> <kbd>space</kbd> next beat · <kbd>←</kbd> back<br>
+      <kbd>]</kbd> <kbd>[</kbd> next / previous segment · <kbd>0</kbd>–<kbd>7</kbd> jump<br>
+      <kbd>D</kbd> detours · <kbd>T</kbd> timer · <kbd>M</kbd> mark clip<br>
+      <kbd>F</kbd> focus · <kbd>+</kbd> <kbd>−</kbd> text size
+    </div>
+  </aside>
+</main>
+<script>
+{
+const S = [
+ {n:"Cold open", m:1, b:[
+  {k:"say", h:"The Planck time", t:"About 5.39 × 10⁻⁴⁴ seconds. The shortest slice of time our physics can say anything about."},
+  {k:"say", h:"If it ticked…", t:"Nobody knows whether time ticks at that scale. If it did, that's a frame rate: about 10⁴³ frames a second."},
+  {k:"say", h:"Nothing renders for free", t:"I've spent a lot of my career writing software that draws sixty frames a second. Something always decides what's worth drawing."},
+  {k:"clip", h:"What's doing the rendering?", l:"So if the universe has a frame rate… what's doing the rendering?", t:"Beat. Then: “This is [SHOW NAME].” Theme in."}]},
+ {n:"Boot", m:2, b:[
+  {k:"say", h:"Who I am", t:"Over twenty years building software: festival sites that survived launch day, a real-time visuals engine for live shows, and now leading an engineering team that builds with AI every day."},
+  {k:"say", h:"What this show is", t:"Weekly. Engineering, systems, AI, music and the machinery underneath. Some weeks code, some weeks sound and light, economics or physics. Always how things actually work."},
+  {k:"say", h:"The shape", t:"Changelog → Deep Dive → The Bill → Root Access → Homework."},
+  {k:"say", h:"This week: budgets", t:"A game has about 16 ms to draw a frame. My team had two weeks to close a sprint. You have a monthly bill for AI. Maybe the universe has a smallest tick. Fixed budget; decide what to skip."},
+  {k:"turn", h:"→ Changelog", l:"Let's start with what I broke."}]},
+ {n:"Changelog", m:8, b:[
+  {k:"say", h:"Twelve releases, still open", l:"Our last sprint was planned for two weeks. We shipped twelve releases, we were heading for fourteen, and it still wasn't closed."},
+  {k:"beat", h:"The board stopped meaning anything", t:"Tickets sat in review while the code was already live. Nobody could read the truth off the board."},
+  {k:"beat", h:"The work outran the process", t:"A developer plus a good model finishes before the ceremony around it catches up."},
+  {k:"beat", h:"Small boards, continuous releases", t:"Each feature ships when it's done, not when the two weeks are up. Version numbers come from the feature/ and bug/ branch prefixes."},
+  {k:"beat", h:"Loosen review, tighten planning", t:"Review stops being the gate and becomes the safety net. Move fast without deep planning → own getting it right."},
+  {k:"beat", h:"The pipeline does the remembering", t:"Before a deploy: a branch with no ticket, a ticket with no branch, tests that differ between dev and staging. Backups, restores and pipeline triggers, dev → staging → production."},
+  {k:"story", h:"One night, one empty queue", t:"The night you cleared the whole review backlog. What did you still decide yourself? What surprised you? Where did you overrule it?", l:"The model made the calls. I decided which calls were allowed to be made without me."},
+  {k:"beat", h:"What were story points for?", t:"A budget for attention. If estimating costs more than it tells you, stop paying for it."},
+  {k:"beat", h:"The migration that ran outside the app", t:"A plain node process, ES imports vs require. Works inside one context, fails outside it: the theme in miniature."},
+  {k:"beat", h:"No end-to-end test, not done", l:"If a tool integration has no end-to-end test, it isn't done. It's a demo."},
+  {k:"turn", h:"→ Deep Dive", l:"All of that is a budget: hours in a sprint, attention in a review. The purest version of that problem isn't in a sprint. It's in a game engine."}]},
+ {n:"Deep Dive", m:15, b:[
+  {k:"say", h:"16.7 milliseconds", t:"At sixty frames a second a game gets 16.7 ms to read input, move everything, run physics, light the scene and draw it. Miss it and you feel the stutter.", l:"Games teach one skill better than anything: deciding where not to spend."},
+  {k:"beat", h:"The numbers", t:"60 fps = 16.7 ms · 120 fps = 8.3 ms · VR wants 90+. CPU: logic, physics, telling the GPU what to draw. GPU: vertices, pixels, shaders. Different bottleneck, different fix."},
+  {k:"beat", h:"Every draw is a line item", t:"Object count, draw calls, vertices and polygons, texture memory, overdraw."},
+  {k:"clip", h:"The forest is mostly pictures", t:"Distant trees are impostors: rendered ahead of time from a few angles, swapped for a flat card past a set distance. Up close, real geometry. Far away, nobody can tell.", l:"Spend the budget where the eye is."},
+  {k:"beat", h:"Cheats that are engineering", t:"Frustum culling, occlusion culling, mipmaps, baked lighting. Precompute what you can; skip what nobody can see."},
+  {k:"story", h:"VISUALZ, live", t:"A moment the frame budget bit you in front of a crowd. What did you cut to hold frame rate?"},
+  {k:"story", h:"Superfly, launch day", t:"What broke first, or what you precomputed, when the lineup dropped.", l:"A web request has a budget too. We call it latency, and p99 is our dropped frame."},
+  {k:"beat", h:"What AI changed", t:"Shaders, physics, GPU work: weeks of trial and error, now minutes. The fundamentals matter more, because you still have to know why it's slow."},
+  {k:"beat", h:"Build a game once", t:"Even if you only ship web apps. It's the only place the budget is visible sixty times a second."},
+  {k:"turn", h:"→ The Bill", l:"A frame has a budget in milliseconds. This year the budget that changed most for engineers wasn't time. It was money: what it costs to think with a machine."}]},
+ {n:"The Bill", m:10, b:[
+  {k:"say", h:"Rent it or run it?", l:"We pay a monthly subscription to rent intelligence. Every few months an open model shows up that you can run at home. Should you? And what happens to the subscription when you can?"},
+  {k:"beat", h:"What running it locally takes", t:"Memory ≈ parameters × bytes per parameter. 70B at 4-bit ≈ 35–40 GB before context. The biggest open models need hundreds of GB: RAM and GPU memory, not just disk.", c:"Check: the ~430 GB Nvidia model, its name and size, or drop it."},
+  {k:"clip", h:"The power bill is the new subscription", t:"watts × hours × your rate. 500 W × 8 h = 4 kWh a day ≈ 120 kWh a month. At your rate that's ___ a month, plus the hardware.", c:"Fill in your electricity rate."},
+  {k:"beat", h:"Why the subscription wins, for now", t:"It's priced under local hardware plus power, and you get the frontier model, not last year's."},
+  {k:"beat", h:"Where it breaks", t:"When an open model plus a good local harness is good enough at coding. Coding is where “better” is still worth money, so it's the last workload to go local."},
+  {k:"beat", h:"Niching down", t:"A friend's point from our call: one lab won developers by getting very good at code instead of being everything. A lesson for any SaaS."},
+  {k:"beat", h:"Infrastructure swallows features", t:"This week Cloudflare's image model redrew my portrait into ten poses for my shorts. One API call each, no GPU of my own."},
+  {k:"beat", h:"Will it keep getting cheaper?", t:"Competition and copying push prices down. GPUs are physical; supply limits push them up. Both are real."},
+  {k:"turn", h:"→ Root Access", l:"So far every budget could be measured: milliseconds, releases, kilowatt-hours. For the last part, a budget nobody can measure."}]},
+ {n:"Root Access", m:7, b:[
+  {k:"say", h:"A thought experiment, labelled", l:"Back to the cold open. This part is a thought experiment, not physics, and I'll be clear about which is which."},
+  {k:"beat", h:"The fact", t:"Planck time ≈ 5.39 × 10⁻⁴⁴ s. Below it our theories stop making sense. That is not proof that time ticks."},
+  {k:"beat", h:"The game", t:"If it did tick: about 10⁴³ frames a second. An engine doesn't render the whole world at full detail. It renders what an observer can perceive."},
+  {k:"clip", h:"Consciousness as the renderer", t:"Stitching impossibly fine ticks into the moment you call now. Our own perception works in far coarser chunks, moments tens of milliseconds long.", c:"Check: one citable source for perception windows, or say “far coarser”."},
+  {k:"beat", h:"Two prediction engines", t:"A language model predicts the next token. Predictive processing says the brain mostly predicts its next input. Is the difference the substrate, or something else?", c:"Check: describe predictive processing fairly."},
+  {k:"beat", h:"Where is the line?", t:"Steelman it: machines imitate emotion, awareness is human. Then: dogs clearly experience things; plants respond to stimuli. Is responding awareness? Nobody has a test."},
+  {k:"beat", h:"Say “I don't know”", t:"The point isn't to believe it. Thinking in budgets gives a new angle on one of the oldest questions there is."},
+  {k:"turn", h:"→ Homework", l:"Which brings me to your homework. One of these you can actually test this week."}]},
+ {n:"Homework", m:1, b:[
+  {k:"say", h:"Run a model at home", t:"Ollama or LM Studio, about ten minutes. The biggest model your hardware can hold, a real problem from your work. Note two things: how good the answer was, and how hot your machine got."},
+  {k:"say", h:"Send it in", l:"Tell me what you ran and what happened. I'll read the best ones at the top of next week's episode."}]},
+ {n:"Shutdown", m:.5, b:[
+  {k:"say", h:"Sign-off", t:"That's [SHOW NAME], episode one. Subscribe: an episode every week, a short every day in between. Everything else I'm building is at karlsteltenpohl.com."},
+  {k:"say", h:"Next week", t:"Next week: ___"},
+  {k:"say", h:"Out", l:"Spend your budget well. See you next frame.", t:"Theme out."}]},
+ {n:"Detours", m:0, d:1, b:[
+  {k:"beat", h:"Gravity", t:"We can measure it against mass, but we don't know what generates it. If we could manipulate it, flight changes completely."},
+  {k:"beat", h:"How a system chooses to fail", t:"Guardrails for autonomous systems. A self-driving car's worst case is a design decision someone made in advance."},
+  {k:"story", h:"Dial-up to coding agents", t:"Windows 98, dial-up, AOL punters and proggies. The arc from there to agents writing code."},
+  {k:"beat", h:"Learning security today", t:"Kali in a VM, Hack This Site. Breaking things on purpose is the fastest way to learn how they work."},
+  {k:"beat", h:"Offline AI boxes", t:"A computer with a local model and Wikipedia on it. Resilience as a system design problem."},
+  {k:"beat", h:"Building vs. chasing reach", t:"Manufactured controversy gets attention. Building real things gets you something you keep."}]}
+];
+const KIND = {say:"drafted", beat:"beat", story:"your story", clip:"clip", turn:"transition"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { s = Math.max(0, Math.floor(s)); return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); };
+const mins = m => m >= 1 ? m + " min" : Math.round(m*60) + " s";
+const total = S.filter(s => !s.d).reduce((a, s) => a + s.m, 0) * 60;
+const KEY = "ep001-nav";
+
+let st = {seg:0, beat:0, seen:{}, segT:{}, t:0, marks:[], fs:1, focus:false};
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+let running = false, last = 0;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+function drawMap() {
+  $("chain").innerHTML = S.map((s, i) => {
+    const dots = s.b.map((b, j) => `<i class="${b.k}${st.seen[i+"."+j] ? " seen" : ""}${i === st.seg && j === st.beat ? " here" : ""}"></i>`).join("");
+    const used = st.segT[i] || 0;
+    const done = !s.d && s.b.every((_, j) => st.seen[i+"."+j]) && i !== st.seg;
+    return (i ? `<div class="link"></div>` : "") + `<div class="col">
+      <button class="node${i === st.seg ? " cur" : ""}${done ? " done" : ""}${s.d ? " detour" : ""}" data-s="${i}">
+        <span>${s.d ? "↯ " : i + " · "}${esc(s.n)}</span>
+        <small>${s.d ? "if it wanders" : fmt(used) + " / " + mins(s.m)}</small>
+      </button><div class="dots">${dots}</div></div>`;
+  }).join("");
+  const cur = $("chain").querySelector(".cur");
+  if (cur) cur.scrollIntoView({block:"nearest", inline:"center"});
+}
+
+function drawStage() {
+  const s = S[st.seg], b = s.b[st.beat];
+  const nx = s.b[st.beat + 1] ? {s, b: s.b[st.beat + 1]} : (S[st.seg + 1] && !s.d ? {s: S[st.seg + 1], b: S[st.seg + 1].b[0]} : null);
+  $("stage").innerHTML = `
+    <div class="crumb">${esc(s.n)} · ${st.beat + 1} of ${s.b.length}</div>
+    <div><span class="kind k-${b.k}">${KIND[b.k]}</span>${b.c ? `<span class="kind k-check">check</span>` : ""}</div>
+    <h2 class="head">${esc(b.h)}</h2>
+    ${b.t ? `<p class="body">${esc(b.t)}</p>` : ""}
+    ${b.l ? `<p class="line">${esc(b.l)}</p>` : ""}
+    ${b.c ? `<p class="flag">${esc(b.c)}</p>` : ""}
+    <div class="next">${nx ? `next${nx.s !== s ? " · " + esc(nx.s.n) : ""}: <b>${esc(nx.b.h)}</b>` : "end of segment"}</div>`;
+  $("railtitle").textContent = s.n;
+  $("beats").innerHTML = s.b.map((x, j) => `<button class="beat${j === st.beat ? " cur" : ""}${st.seen[st.seg+"."+j] && j !== st.beat ? " seen" : ""}" data-b="${j}"><span class="k-${x.k}">●</span>${esc(x.h)}</button>`).join("");
+}
+
+function drawClock() {
+  const s = S[st.seg], used = st.segT[st.seg] || 0;
+  $("clock").textContent = fmt(st.t);
+  $("segclock").textContent = s.d ? `detour ${fmt(used)}` : `${s.n.toLowerCase()} ${fmt(used)} / ${mins(s.m)}`;
+  $("segclock").classList.toggle("over", !s.d && used > s.m * 60);
+  $("prog").style.width = Math.min(100, st.t / total * 100) + "%";
+  $("run").textContent = running ? "Pause" : (st.t ? "Resume" : "Start");
+  $("run").classList.toggle("on", running);
+}
+
+function drawMarks() {
+  $("marks").innerHTML = st.marks.map(m => `<li><time>${fmt(m.t)}</time>${esc(m.s)} · ${esc(m.h)}</li>`).join("") || `<li style="list-style:none;color:var(--dim)">Press M when something lands.</li>`;
+}
+
+function draw() {
+  st.seen[st.seg + "." + st.beat] = 1;
+  document.documentElement.style.setProperty("--fs", st.fs);
+  document.body.classList.toggle("focus", st.focus);
+  $("focus").classList.toggle("on", st.focus);
+  drawMap(); drawStage(); drawClock(); drawMarks(); save();
+}
+
+function go(seg, beat) {
+  seg = Math.max(0, Math.min(S.length - 1, seg));
+  st.seg = seg; st.beat = Math.max(0, Math.min(S[seg].b.length - 1, beat)); draw();
+}
+function step(d) {
+  const s = S[st.seg];
+  if (d > 0) {
+    if (st.beat < s.b.length - 1) go(st.seg, st.beat + 1);
+    else if (!s.d && st.seg < S.length - 2) go(st.seg + 1, 0);
+  } else {
+    if (st.beat > 0) go(st.seg, st.beat - 1);
+    else if (st.seg > 0 && !s.d) go(st.seg - 1, S[st.seg - 1].b.length - 1);
+  }
+}
+let back = 0;
+function detour() {
+  if (S[st.seg].d) go(back, 0); else { back = st.seg; go(S.length - 1, 0); }
+}
+function toggle() { running = !running; last = performance.now(); drawClock(); }
+function mark() {
+  const s = S[st.seg];
+  st.marks.push({t: st.t, s: s.n, h: s.b[st.beat].h}); drawMarks(); save();
+}
+
+function tick(now) {
+  if (running) {
+    const dt = (now - last) / 1000; last = now;
+    st.t += dt; st.segT[st.seg] = (st.segT[st.seg] || 0) + dt;
+    drawClock();
+    if (Math.floor(st.t) % 5 === 0) save();
+  }
+  requestAnimationFrame(tick);
+}
+
+$("chain").addEventListener("click", e => { const n = e.target.closest("[data-s]"); if (n) { const i = +n.dataset.s; if (S[i].d && !S[st.seg].d) back = st.seg; go(i, 0); } });
+$("beats").addEventListener("click", e => { const n = e.target.closest("[data-b]"); if (n) go(st.seg, +n.dataset.b); });
+$("run").addEventListener("click", toggle);
+$("mark").addEventListener("click", mark);
+$("bigger").addEventListener("click", () => { st.fs = Math.min(1.8, +(st.fs + .1).toFixed(1)); draw(); });
+$("smaller").addEventListener("click", () => { st.fs = Math.max(.6, +(st.fs - .1).toFixed(1)); draw(); });
+$("focus").addEventListener("click", () => { st.focus = !st.focus; draw(); });
+$("reset").addEventListener("click", () => {
+  if ($("reset").dataset.arm) { running = false; st = {seg:0, beat:0, seen:{}, segT:{}, t:0, marks:[], fs:st.fs, focus:st.focus}; delete $("reset").dataset.arm; $("reset").textContent = "Reset"; draw(); }
+  else { $("reset").dataset.arm = 1; $("reset").textContent = "Reset? click again"; setTimeout(() => { delete $("reset").dataset.arm; $("reset").textContent = "Reset"; }, 3000); }
+});
+$("copy").addEventListener("click", async () => {
+  const txt = st.marks.map(m => `${fmt(m.t)}  ${m.s} · ${m.h}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); $("copy").textContent = "Copied"; } catch (e) { $("copy").textContent = "Copy blocked"; }
+  setTimeout(() => $("copy").textContent = "Copy marks", 1500);
+});
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === "ArrowRight" || k === " " || k === "PageDown") { e.preventDefault(); step(1); }
+  else if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); step(-1); }
+  else if (k === "]") go(Math.min(st.seg + 1, S.length - 2), 0);
+  else if (k === "[") go(Math.max(st.seg - 1, 0), 0);
+  else if (/^[0-7]$/.test(k)) go(+k, 0);
+  else if (k === "d" || k === "D") detour();
+  else if (k === "t" || k === "T") toggle();
+  else if (k === "m" || k === "M") mark();
+  else if (k === "f" || k === "F") { st.focus = !st.focus; draw(); }
+  else if (k === "+" || k === "=") $("bigger").click();
+  else if (k === "-" || k === "_") $("smaller").click();
+});
+
+draw();
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
