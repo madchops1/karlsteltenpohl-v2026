@@ -244,6 +244,13 @@ export function renderContact() {
     ]),
     el('li', {}, [
       el('a', {
+        href: 'https://www.instagram.com/robotandpuppy',
+        rel: 'me noopener',
+        text: 'instagram/robotandpuppy',
+      }),
+    ]),
+    el('li', {}, [
+      el('a', {
         href: 'https://www.linkedin.com/in/karl-steltenpohl-26ab338/',
         rel: 'me noopener',
         text: 'linkedin/karl-steltenpohl',

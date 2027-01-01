@@ -167,6 +167,7 @@ const personNode = {
     'https://github.com/madchops1',
     'https://x.com/madchops1',
     'https://www.instagram.com/karl.steltenpohl',
+    'https://www.instagram.com/robotandpuppy',
   ],
 }
 
