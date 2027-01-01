@@ -1,0 +1,497 @@
+{
+ "approved": [
+  "original",
+  "direct",
+  "smile",
+  "three-quarter",
+  "three-quarter-r",
+  "reflective",
+  "thinking",
+  "intense",
+  "arms-crossed",
+  "headphones"
+ ],
+ "poses": {
+  "original": {
+   "file": "public/images/profile.jpg",
+   "crop": [
+    300,
+    80,
+    1300,
+    1080
+   ],
+   "mouth": [
+    492,
+    537
+   ],
+   "mouth_half_w": 80,
+   "jaw": [
+    290,
+    635,
+    715
+   ],
+   "eyes": [
+    [
+     415,
+     372
+    ],
+    [
+     567,
+     377
+    ]
+   ],
+   "eye_half": [
+    34,
+    14
+   ],
+   "focus": [
+    492,
+    430
+   ]
+  },
+  "arms-crossed": {
+   "crop": [
+    165,
+    34,
+    818,
+    686
+   ],
+   "mouth": [
+    500,
+    544
+   ],
+   "mouth_half_w": 83,
+   "jaw": [
+    313,
+    669,
+    715
+   ],
+   "eyes": [
+    [
+     431,
+     374
+    ],
+    [
+     588,
+     378
+    ]
+   ],
+   "eye_half": [
+    33,
+    13
+   ],
+   "focus": [
+    510,
+    439
+   ],
+   "file": "social/poses/arms-crossed.png"
+  },
+  "curious": {
+   "crop": [
+    128,
+    26,
+    863,
+    760
+   ],
+   "mouth": [
+    519,
+    557
+   ],
+   "mouth_half_w": 64,
+   "jaw": [
+    330,
+    650,
+    715
+   ],
+   "eyes": [
+    [
+     449,
+     374
+    ],
+    [
+     602,
+     388
+    ]
+   ],
+   "eye_half": [
+    35,
+    14
+   ],
+   "focus": [
+    528,
+    449
+   ],
+   "file": "social/poses/curious.png"
+  },
+  "direct": {
+   "crop": [
+    144,
+    59,
+    888,
+    803
+   ],
+   "mouth": [
+    488,
+    542
+   ],
+   "mouth_half_w": 83,
+   "jaw": [
+    310,
+    664,
+    715
+   ],
+   "eyes": [
+    [
+     426,
+     374
+    ],
+    [
+     582,
+     379
+    ]
+   ],
+   "eye_half": [
+    34,
+    14
+   ],
+   "focus": [
+    502,
+    439
+   ],
+   "file": "social/poses/direct.png"
+  },
+  "explaining": {
+   "crop": [
+    92,
+    8,
+    964,
+    880
+   ],
+   "mouth": [
+    473,
+    546
+   ],
+   "mouth_half_w": 66,
+   "jaw": [
+    324,
+    640,
+    715
+   ],
+   "eyes": [
+    [
+     416,
+     373
+    ],
+    [
+     561,
+     381
+    ]
+   ],
+   "eye_half": [
+    31,
+    13
+   ],
+   "focus": [
+    487,
+    441
+   ],
+   "file": "social/poses/explaining.png"
+  },
+  "headphones": {
+   "crop": [
+    97,
+    14,
+    950,
+    866
+   ],
+   "mouth": [
+    475,
+    538
+   ],
+   "mouth_half_w": 88,
+   "jaw": [
+    317,
+    662,
+    715
+   ],
+   "eyes": [
+    [
+     407,
+     376
+    ],
+    [
+     567,
+     376
+    ]
+   ],
+   "eye_half": [
+    35,
+    14
+   ],
+   "focus": [
+    487,
+    437
+   ],
+   "file": "social/poses/headphones.png"
+  },
+  "intense": {
+   "crop": [
+    51,
+    38,
+    990,
+    977
+   ],
+   "mouth": [
+    486,
+    550
+   ],
+   "mouth_half_w": 69,
+   "jaw": [
+    325,
+    661,
+    715
+   ],
+   "eyes": [
+    [
+     419,
+     380
+    ],
+    [
+     570,
+     374
+    ]
+   ],
+   "eye_half": [
+    33,
+    13
+   ],
+   "focus": [
+    496,
+    443
+   ],
+   "file": "social/poses/intense.png"
+  },
+  "laugh": {
+   "crop": [
+    110,
+    21,
+    907,
+    817
+   ],
+   "mouth": [
+    503,
+    543
+   ],
+   "mouth_half_w": 107,
+   "jaw": [
+    319,
+    668,
+    715
+   ],
+   "eyes": [
+    [
+     428,
+     377
+    ],
+    [
+     589,
+     376
+    ]
+   ],
+   "eye_half": [
+    36,
+    14
+   ],
+   "focus": [
+    512,
+    439
+   ],
+   "file": "social/poses/laugh.png"
+  },
+  "reflective": {
+   "crop": [
+    139,
+    123,
+    896,
+    880
+   ],
+   "mouth": [
+    602,
+    564
+   ],
+   "mouth_half_w": 66,
+   "jaw": [
+    358,
+    694,
+    715
+   ],
+   "eyes": [
+    [
+     479,
+     394
+    ],
+    [
+     646,
+     356
+    ]
+   ],
+   "eye_half": [
+    40,
+    16
+   ],
+   "focus": [
+    588,
+    449
+   ],
+   "file": "social/poses/reflective.png"
+  },
+  "smile": {
+   "crop": [
+    126,
+    13,
+    904,
+    791
+   ],
+   "mouth": [
+    467,
+    546
+   ],
+   "mouth_half_w": 93,
+   "jaw": [
+    301,
+    664,
+    715
+   ],
+   "eyes": [
+    [
+     402,
+     375
+    ],
+    [
+     564,
+     380
+    ]
+   ],
+   "eye_half": [
+    34,
+    14
+   ],
+   "focus": [
+    481,
+    441
+   ],
+   "file": "social/poses/smile.png"
+  },
+  "thinking": {
+   "crop": [
+    171,
+    1,
+    853,
+    683
+   ],
+   "mouth": [
+    616,
+    529
+   ],
+   "mouth_half_w": 84,
+   "jaw": [
+    385,
+    745,
+    715
+   ],
+   "eyes": [
+    [
+     462,
+     393
+    ],
+    [
+     623,
+     358
+    ]
+   ],
+   "eye_half": [
+    39,
+    16
+   ],
+   "focus": [
+    585,
+    432
+   ],
+   "file": "social/poses/thinking.png"
+  },
+  "three-quarter-r": {
+   "crop": [
+    157,
+    61,
+    883,
+    787
+   ],
+   "mouth": [
+    590,
+    540
+   ],
+   "mouth_half_w": 73,
+   "jaw": [
+    367,
+    685,
+    715
+   ],
+   "eyes": [
+    [
+     487,
+     384
+    ],
+    [
+     620,
+     369
+    ]
+   ],
+   "eye_half": [
+    35,
+    14
+   ],
+   "focus": [
+    578,
+    438
+   ],
+   "file": "social/poses/three-quarter-r.png"
+  },
+  "three-quarter": {
+   "crop": [
+    43,
+    34,
+    1021,
+    1011
+   ],
+   "mouth": [
+    559,
+    545
+   ],
+   "mouth_half_w": 73,
+   "jaw": [
+    342,
+    683,
+    715
+   ],
+   "eyes": [
+    [
+     471,
+     381
+    ],
+    [
+     618,
+     372
+    ]
+   ],
+   "eye_half": [
+    35,
+    14
+   ],
+   "focus": [
+    558,
+    440
+   ],
+   "file": "social/poses/three-quarter.png"
+  }
+ }
+}

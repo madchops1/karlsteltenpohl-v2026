@@ -1,0 +1,9 @@
+.venv/
+.venv-tts/
+secrets/
+out/
+voice-ref/
+.venv-face/
+models/
+__pycache__/
+*.pyc
