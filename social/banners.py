@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import brand
 from ascii_me import AsciiMe
 
-TAGLINE = "// director of engineering · the desire company"
+TAGLINE = "// director of engineering"
 SUB = "20 years building software, systems and teams"
 
 

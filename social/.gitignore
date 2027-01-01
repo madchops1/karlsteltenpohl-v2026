@@ -7,3 +7,4 @@ voice-ref/
 models/
 __pycache__/
 *.pyc
+show/episodes/*/inbox/

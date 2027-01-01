@@ -19,9 +19,9 @@ Banner: out/brand/youtube-banner.png (2560x1440; text sits in the mobile safe ar
 
 Description:
 
-> I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
+> I'm a Director of Engineering. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 >
-> At The Desire Company I lead the engineering team and build recommendation and analysis systems. On the side I build VISUALZ and the CVJ-1, tools for performing live visuals.
+> I lead an engineering team and build recommendation and analysis systems. On the side I build VISUALZ and the CVJ-1, tools for performing live visuals.
 >
 > The shorts here are about how to engineer well, how to lead a team, what building SaaS really takes, and where the industry is going.
 >
@@ -31,6 +31,8 @@ Description:
 > x.com/madchops1
 
 Keywords: software engineering, engineering leadership, engineering management, saas, ai, machine learning, developer, programming, startups, tech careers
+
+No company name on YouTube, or on the X header. The X bio names it.
 
 ## X (@madchops1)
 
@@ -54,7 +56,7 @@ About, first paragraph (the rest still to rewrite):
 
 > I'm the Director of Engineering at The Desire Company. I've spent 20 years building software, systems and teams for startups, agencies and festivals.
 
-Banner: reuse x-header.png (LinkedIn crops to 1584x396; text stays clear)
+Banner: reuse x-header.png (it carries no company name; the headline does) (LinkedIn crops to 1584x396; text stays clear)
 Featured: karlsteltenpohl.com and the YouTube channel
 
 ## Instagram (@karl.steltenpohl)
